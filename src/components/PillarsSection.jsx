@@ -10,6 +10,7 @@ import {
   useVelocity,
 } from 'framer-motion';
 import { ArrowUpRight, KeyRound, ShieldAlert, SunMedium } from 'lucide-react';
+import SectionPill from './SectionPill.jsx';
 
 const MARQUEE_ITEMS = [
   'THINK BEFORE YOU CLICK',
@@ -109,11 +110,16 @@ function TiltPillarCard({ pillar, scoreValue, maxScore, onAction, index }) {
   const Icon = pillar.icon;
   const pct = Math.round((scoreValue / maxScore) * 100);
 
-  const onMove = (event) => {
-    const rect = cardRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    mouseX.set((event.clientX - rect.left) / rect.width);
-    mouseY.set((event.clientY - rect.top) / rect.height);
+  const onMove = (e) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    el.style.setProperty('--mx', `${px}px`);
+    el.style.setProperty('--my', `${py}px`);
+    mouseX.set(px / rect.width);
+    mouseY.set(py / rect.height);
   };
 
   const onLeave = () => {
@@ -141,7 +147,7 @@ function TiltPillarCard({ pillar, scoreValue, maxScore, onAction, index }) {
           rotateY,
           transformStyle: 'preserve-3d',
         }}
-        className="group relative h-full rounded-3xl aegis-glass border border-[#232328] hover:border-[#FF4D00]/45 transition-colors duration-300 p-7 sm:p-8 flex flex-col justify-between overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
+        className="spotlight-card group relative h-full rounded-3xl aegis-glass border border-[#232328] hover:border-[#FF4D00]/35 transition-colors duration-300 p-7 sm:p-8 flex flex-col justify-between overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.62)]"
       >
         <motion.div
           className="pointer-events-none absolute inset-0 rounded-3xl transition-opacity duration-300"
@@ -283,9 +289,7 @@ export default function PillarsSection({ pillarScores, onJumpToLab }) {
       <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-20">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
-            <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
-              Core Architecture
-            </div>
+            <SectionPill label="Core Architecture" className="mb-4" />
             <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-5xl text-[#F4F4F5] leading-[1.08]">
               Three Pillars of Digital Resilience
             </h2>

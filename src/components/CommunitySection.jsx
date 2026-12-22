@@ -32,6 +32,8 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { CREATOR_EMAIL, db, isFirebaseReady } from '../lib/firebase.js';
+import SpotlightCard from './SpotlightCard.jsx';
+import SectionPill from './SectionPill.jsx';
 
 const TIP_CATEGORIES = ['All', 'Scams', 'Passwords', 'Kindness', 'Detox'];
 const POST_CATEGORIES = ['Scams', 'Passwords', 'Kindness', 'Detox'];
@@ -305,7 +307,8 @@ export default function CommunitySection({
             </div>
           )}
 
-          <motion.div
+          <SpotlightCard
+            as="motion"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.08 }}
@@ -321,9 +324,7 @@ export default function CommunitySection({
 
             <div className="relative z-10 space-y-6">
               <div>
-                <div className="font-mono text-[10.5px] tracking-[0.26em] text-[#FF4D00] uppercase mb-2.5">
-                  Personal Commitment · My Digital Rules
-                </div>
+                <SectionPill label="Personal Commitment · My Digital Rules" className="mb-3.5" />
                 <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-5xl text-[#F4F4F5] leading-[1.06]">
                   My Digital Rules
                 </h2>
@@ -396,7 +397,7 @@ export default function CommunitySection({
                   className={`px-7 py-3.5 rounded-full text-[14px] font-semibold inline-flex items-center gap-2.5 transition-colors ${
                     pledgeSigned
                       ? 'bg-[#0A0A0B] text-[#FF7A3D] border border-[#FF4D00]/60 shadow-[0_0_28px_rgba(255,77,0,0.22)]'
-                      : 'bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] shadow-[0_0_32px_rgba(255,77,0,0.45)]'
+                      : 'aegis-shimmer bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] shadow-[0_0_32px_rgba(255,77,0,0.45)]'
                   }`}
                 >
                   {pledgeSigned ? <Check className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
@@ -419,10 +420,11 @@ export default function CommunitySection({
                 Score: <span className="text-[#F4F4F5]">{score}</span>/100 · {syncStatus}
               </div>
             </div>
-          </motion.div>
+          </SpotlightCard>
         </div>
 
-        <motion.div
+        <SpotlightCard
+          as="motion"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
@@ -431,9 +433,7 @@ export default function CommunitySection({
         >
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#232328]">
             <div>
-              <div className="font-mono text-[10.5px] tracking-[0.24em] text-[#FF4D00] uppercase mb-2">
-                Real-Time Firestore Feed
-              </div>
+              <SectionPill label="Live Firestore Feed" className="mb-3" />
               <h3 className="font-display font-bold tracking-[-0.025em] text-2xl sm:text-4xl text-[#F4F4F5]">
                 Community Safety Tips &amp; Scam Alerts
               </h3>
@@ -525,7 +525,7 @@ export default function CommunitySection({
               <button
                 type="submit"
                 disabled={posting}
-                className="px-5 py-2 rounded-full bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[13px] font-semibold inline-flex items-center gap-2 transition-colors disabled:opacity-60"
+                className="aegis-shimmer px-5 py-2 rounded-full bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[13px] font-semibold inline-flex items-center gap-2 transition-colors disabled:opacity-60"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{user ? (posting ? 'Publishing...' : 'Post Alert') : 'Sign In to Post'}</span>
@@ -570,7 +570,8 @@ export default function CommunitySection({
                     user && Array.isArray(tip.upvotedBy) && tip.upvotedBy.includes(user.uid)
                   );
                   return (
-                    <motion.article
+                    <SpotlightCard
+                      as="motion"
                       key={tip.id}
                       layout
                       initial={{ opacity: 0, y: 12 }}
@@ -629,13 +630,13 @@ export default function CommunitySection({
                           </button>
                         )}
                       </div>
-                    </motion.article>
+                    </SpotlightCard>
                   );
                 })}
               </AnimatePresence>
             </div>
           )}
-        </motion.div>
+        </SpotlightCard>
       </section>
 
       <div className="print-only-certificate">

@@ -12,6 +12,13 @@ const RING_RADIUS = 138;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const TICK_COUNT = 48;
 
+const ORBIT_NODES = [
+  { id: 'phishing', label: 'PHISHING', pos: '-left-24 top-10', depth: -18 },
+  { id: 'entropy', label: 'ENTROPY', pos: '-right-24 top-14', depth: 20 },
+  { id: 'kindness', label: 'KINDNESS', pos: '-left-28 bottom-12', depth: 16 },
+  { id: 'detox', label: 'DETOX', pos: '-right-20 bottom-10', depth: -16 },
+];
+
 function getTier(score) {
   if (score >= 90) return 'AEGIS GRADE';
   if (score >= 75) return 'FORTIFIED';
@@ -26,24 +33,24 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 200, damping: 24, mass: 0.5 });
-  const smoothY = useSpring(mouseY, { stiffness: 200, damping: 24, mass: 0.5 });
+  const smoothX = useSpring(mouseX, { stiffness: 190, damping: 24, mass: 0.5 });
+  const smoothY = useSpring(mouseY, { stiffness: 190, damping: 24, mass: 0.5 });
 
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
   const rotateY = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
   const innerX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
   const innerY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+  const orbitNegX = useTransform(smoothX, [-0.5, 0.5], [16, -16]);
+  const orbitNegY = useTransform(smoothY, [-0.5, 0.5], [12, -12]);
+  const orbitPosX = useTransform(smoothX, [-0.5, 0.5], [-18, 18]);
+  const orbitPosY = useTransform(smoothY, [-0.5, 0.5], [-14, 14]);
   const glintX = useTransform(smoothX, [-0.5, 0.5], [18, 82]);
   const glintY = useTransform(smoothY, [-0.5, 0.5], [16, 84]);
   const radialGlint = useMotionTemplate`radial-gradient(280px circle at ${glintX}% ${glintY}%, rgba(255, 77, 0, 0.24), transparent 65%)`;
 
   const scoreValue = useMotionValue(score);
   const smoothScore = useSpring(scoreValue, { stiffness: 90, damping: 20, mass: 0.8 });
-  const dashOffset = useTransform(
-    smoothScore,
-    [0, 100],
-    [RING_CIRCUMFERENCE, 0]
-  );
+  const dashOffset = useTransform(smoothScore, [0, 100], [RING_CIRCUMFERENCE, 0]);
   const orbAngle = useTransform(smoothScore, [0, 100], [-90, 270]);
   const orbX = useTransform(orbAngle, (deg) => 180 + Math.cos((deg * Math.PI) / 180) * RING_RADIUS);
   const orbY = useTransform(orbAngle, (deg) => 180 + Math.sin((deg * Math.PI) / 180) * RING_RADIUS);
@@ -78,13 +85,11 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
     []
   );
 
-  const handlePointerMove = (event) => {
+  const handlePointerMove = (e) => {
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const nx = (event.clientX - rect.left) / rect.width - 0.5;
-    const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    mouseX.set(nx);
-    mouseY.set(ny);
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
   const handlePointerLeave = () => {
@@ -124,18 +129,23 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
       id="overview"
       className="relative z-10 pt-24 pb-10 sm:pt-[94px] sm:pb-12 px-5 sm:px-8 overflow-x-clip"
     >
-      <div className="mx-auto max-w-5xl flex flex-col items-center text-center">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hero-blueprint-dots opacity-65"
+      />
+
+      <div className="relative z-10 mx-auto max-w-5xl flex flex-col items-center text-center">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#141416]/90 border border-[#232328] backdrop-blur-md mb-4 sm:mb-5"
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#141416]/90 border border-[#232328] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] mb-4 sm:mb-5"
         >
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF4D00] opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF4D00]" />
           </span>
-          <span className="font-mono text-[10.5px] tracking-[0.22em] text-[#8A8A93] uppercase">
+          <span className="font-mono text-[10px] tracking-[0.22em] text-[#A2A2AC] uppercase">
             AEGIS · Digital Resilience Lab
           </span>
         </motion.div>
@@ -150,7 +160,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
           <span className="bg-gradient-to-b from-[#F4F4F5] via-[#F4F4F5] to-[#8A8A93] bg-clip-text text-transparent">
             hostile
           </span>{' '}
-          <span className="text-[#FF4D00] drop-shadow-[0_0_28px_rgba(255,77,0,0.28)]">
+          <span className="text-[#FF4D00] drop-shadow-[0_0_28px_rgba(255,77,0,0.32)]">
             digital
           </span>{' '}
           world.
@@ -160,7 +170,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-3.5 text-[14.5px] sm:text-[15.5px] text-[#8A8A93] max-w-2xl leading-relaxed font-normal"
+          className="mt-3.5 text-[14.5px] sm:text-[15.5px] text-[#9A9AA3] max-w-2xl leading-relaxed font-normal"
         >
           Inspect threats before you click, harden every credential locally, and reclaim intentional
           screen habits inside one obsidian command lab.
@@ -173,11 +183,21 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
           className="relative mt-5 sm:mt-6 flex items-center justify-center"
         >
           <div
-            className="absolute w-[290px] h-[290px] sm:w-[340px] sm:h-[340px] rounded-full pointer-events-none"
+            aria-hidden="true"
+            className="pointer-events-none absolute w-[290px] h-[290px] sm:w-[344px] sm:h-[344px] rounded-full"
             style={{
               background:
                 'radial-gradient(circle, rgba(255,77,0,0.22) 0%, rgba(255,77,0,0.06) 44%, rgba(10,10,11,0) 74%)',
             }}
+          />
+
+          <div
+            aria-hidden="true"
+            className="aegis-sonar pointer-events-none absolute w-[268px] h-[268px] sm:w-[322px] sm:h-[322px] rounded-full border border-[#FF4D00]/45"
+          />
+          <div
+            aria-hidden="true"
+            className="aegis-sonar-delay pointer-events-none absolute w-[268px] h-[268px] sm:w-[322px] sm:h-[322px] rounded-full border border-[#FF4D00]/35"
           />
 
           <div
@@ -189,6 +209,23 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
             className="relative w-[272px] h-[272px] sm:w-[310px] sm:h-[310px] xl:w-[328px] xl:h-[328px] flex items-center justify-center select-none"
             style={{ perspective: 1100 }}
           >
+            {ORBIT_NODES.map((node, idx) => (
+              <motion.div
+                key={node.id}
+                aria-hidden="true"
+                style={{
+                  x: idx % 2 === 0 ? orbitNegX : orbitPosX,
+                  y: idx < 2 ? orbitNegY : orbitPosY,
+                }}
+                className={`hidden md:inline-flex pointer-events-none absolute ${node.pos} z-20 items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#141416]/88 border border-[#232328] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.55)]`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.85)]" />
+                <span className="font-mono text-[10px] tracking-[0.18em] text-[#B4B4BE] uppercase">
+                  {node.label}
+                </span>
+              </motion.div>
+            ))}
+
             <motion.div
               style={{
                 rotateX,
@@ -197,13 +234,13 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
               }}
               className="relative w-full h-full rounded-full flex items-center justify-center"
             >
-              <div className="absolute inset-4 rounded-full border border-[#232328]/90 bg-[#141416]/55 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]" />
+              <div className="absolute inset-4 rounded-full border border-[#232328]/90 bg-[#141416]/60 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.08)]" />
 
               <motion.div
                 className="absolute inset-4 rounded-full pointer-events-none transition-opacity duration-300"
                 style={{
                   background: radialGlint,
-                  opacity: isHovered ? 1 : 0.45,
+                  opacity: isHovered ? 1 : 0.48,
                 }}
               />
 
@@ -215,7 +252,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
               >
                 <defs>
                   <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="360" y2="360" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#FF9159" />
+                    <stop offset="0%" stopColor="#FF9A68" />
                     <stop offset="48%" stopColor="#FF4D00" />
                     <stop offset="100%" stopColor="#B83500" />
                   </linearGradient>
@@ -225,9 +262,9 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                     <stop offset="100%" stopColor="#0A0A0B" />
                   </linearGradient>
                   <linearGradient id="hero-shield-edge" x1="110" y1="90" x2="250" y2="265" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="rgba(255, 138, 76, 0.85)" />
-                    <stop offset="50%" stopColor="rgba(255, 77, 0, 0.42)" />
-                    <stop offset="100%" stopColor="rgba(255, 255, 255, 0.14)" />
+                    <stop offset="0%" stopColor="rgba(255, 138, 76, 0.9)" />
+                    <stop offset="50%" stopColor="rgba(255, 77, 0, 0.45)" />
+                    <stop offset="100%" stopColor="rgba(255, 255, 255, 0.16)" />
                   </linearGradient>
                   <filter id="hero-signal-glow" x="-30%" y="-30%" width="160%" height="160%">
                     <feGaussianBlur stdDeviation="4.5" result="blur" />
@@ -237,6 +274,34 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                     </feMerge>
                   </filter>
                 </defs>
+
+                <motion.circle
+                  cx="180"
+                  cy="180"
+                  r="174"
+                  fill="none"
+                  stroke="#FF4D00"
+                  strokeOpacity="0.28"
+                  strokeWidth="1"
+                  strokeDasharray="16 14 4 14"
+                  style={{ originX: '180px', originY: '180px' }}
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
+                />
+
+                <motion.circle
+                  cx="180"
+                  cy="180"
+                  r="114"
+                  fill="none"
+                  stroke="#F4F4F5"
+                  strokeOpacity="0.14"
+                  strokeWidth="1"
+                  strokeDasharray="3 9"
+                  style={{ originX: '180px', originY: '180px' }}
+                  animate={{ rotate: -360 }}
+                  transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}
+                />
 
                 {ticks.map((t) => {
                   const lit = t.threshold <= displayScore;
@@ -264,16 +329,6 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   strokeWidth="8"
                 />
 
-                <circle
-                  cx="180"
-                  cy="180"
-                  r="116"
-                  fill="none"
-                  stroke="#232328"
-                  strokeWidth="1"
-                  strokeDasharray="3 7"
-                />
-
                 <motion.circle
                   cx="180"
                   cy="180"
@@ -288,12 +343,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   filter="url(#hero-signal-glow)"
                 />
 
-                <motion.circle
-                  cx={orbX}
-                  cy={orbY}
-                  r="11"
-                  fill="rgba(255, 77, 0, 0.28)"
-                />
+                <motion.circle cx={orbX} cy={orbY} r="11" fill="rgba(255, 77, 0, 0.3)" />
                 <motion.circle
                   cx={orbX}
                   cy={orbY}
@@ -312,12 +362,12 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   />
                   <path
                     d="M180 107L230 127V175C230 210 209.2 239.2 180 251.5V107Z"
-                    fill="rgba(255, 77, 0, 0.055)"
+                    fill="rgba(255, 77, 0, 0.06)"
                   />
                   <path
                     d="M180 107L230 127V175C230 210 209.2 239.2 180 251.5C150.8 239.2 130 210 130 175V127L180 107Z"
                     fill="none"
-                    stroke="rgba(244, 244, 245, 0.07)"
+                    stroke="rgba(244, 244, 245, 0.08)"
                     strokeWidth="1"
                   />
                 </motion.g>
@@ -331,7 +381,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                 }}
                 className="pointer-events-none absolute z-20 flex flex-col items-center justify-center"
               >
-                <span className="font-mono text-[9px] tracking-[0.26em] text-[#8A8A93] uppercase mb-1">
+                <span className="font-mono text-[10px] tracking-[0.24em] text-[#9A9AA3] uppercase mb-1">
                   Resilience
                 </span>
                 <div className="flex items-baseline gap-1">
@@ -340,7 +390,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   </span>
                   <span className="font-mono text-[11px] text-[#8A8A93]">/100</span>
                 </div>
-                <span className="mt-2 px-2.5 py-0.5 rounded-full bg-[#FF4D00]/12 border border-[#FF4D00]/35 font-mono text-[9px] tracking-[0.2em] text-[#FF7A3D] uppercase">
+                <span className="mt-2 px-2.5 py-0.5 rounded-full bg-[#FF4D00]/14 border border-[#FF4D00]/40 font-mono text-[10px] tracking-[0.18em] text-[#FF8A4C] uppercase">
                   {tierLabel}
                 </span>
               </motion.div>
@@ -354,7 +404,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
           transition={{ duration: 0.65, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="mt-5 sm:mt-6 w-full max-w-2xl"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2 rounded-2xl bg-[#141416]/85 border border-[#232328] backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2 rounded-2xl bg-[#141416]/88 border border-[#232328] backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
             {quickControls.map((control) => {
               const Icon = control.icon;
               return (
@@ -362,14 +412,14 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   key={control.id}
                   type="button"
                   onClick={() => onJumpToLab(control.id)}
-                  className="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[#232328]/80 bg-[#0A0A0B]/70 hover:bg-[#19191E] hover:border-[#FF4D00]/50 transition-all duration-200 text-left"
+                  className="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[#232328]/85 bg-[#0A0A0B]/78 hover:bg-[#19191E] hover:border-[#FF4D00]/50 transition-all duration-200 text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border transition-colors duration-200 ${
                         control.done
                           ? 'bg-[#FF4D00]/14 border-[#FF4D00]/50 text-[#FF7A3D]'
-                          : 'bg-[#141416] border-[#232328] text-[#F4F4F5] group-hover:border-[#FF4D00]/40 group-hover:text-[#FF4D00]'
+                          : 'bg-[#141416] border-[#232328] text-[#F4F4F5] group-hover:border-[#FF4D00]/45 group-hover:text-[#FF4D00]'
                       }`}
                     >
                       {control.done ? (
@@ -384,7 +434,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                       </div>
                       <div
                         className={`font-mono text-[10px] tracking-[0.14em] uppercase mt-0.5 ${
-                          control.done ? 'text-[#FF7A3D]' : 'text-[#8A8A93]'
+                          control.done ? 'text-[#FF7A3D]' : 'text-[#9A9AA3]'
                         }`}
                       >
                         {control.meta}

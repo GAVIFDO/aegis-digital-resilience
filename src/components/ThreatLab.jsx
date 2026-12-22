@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import SectionPill from './SectionPill.jsx';
 import {
   AlertTriangle,
   ArrowRight,
@@ -250,6 +251,7 @@ const CHAT_SCENARIO = {
 };
 
 function StickyDeckCard({ index, total, containerRef, topOffset, children }) {
+  const cardRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
@@ -264,19 +266,29 @@ function StickyDeckCard({ index, total, containerRef, topOffset, children }) {
     [0, index === total - 1 ? 0 : 0.42]
   );
 
+  const onMove = (e) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div
       className="sticky mb-12 sm:mb-16 last:mb-0"
       style={{ top: `${topOffset}px`, zIndex: 10 + index }}
     >
       <motion.div
+        ref={cardRef}
+        onPointerMove={onMove}
         style={{
           scale,
           transformOrigin: 'top center',
           background:
             'linear-gradient(145deg, #19191E 0%, #121215 55%, #0D0D10 100%)',
         }}
-        className="relative rounded-3xl border border-[#232328] shadow-[0_32px_90px_rgba(0,0,0,0.9)] overflow-hidden will-change-transform"
+        className="spotlight-card relative rounded-3xl border border-[#232328] shadow-[0_32px_90px_rgba(0,0,0,0.9)] overflow-hidden will-change-transform"
       >
         <div className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-[#FF4D00]/55 to-transparent" />
         {children}
@@ -367,9 +379,7 @@ export default function ThreatLab({
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
-          <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
-            Threat Lab · Sticky Card Deck
-          </div>
+          <SectionPill label="Threat Lab · Sticky Card Deck" className="mb-4" />
           <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-5xl text-[#F4F4F5] leading-[1.08]">
             Train instincts before impact.
           </h2>
@@ -448,7 +458,14 @@ export default function ThreatLab({
             </div>
 
             <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 rounded-2xl bg-[#0A0A0B]/92 border border-[#232328] p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div className="relative overflow-hidden lg:col-span-7 rounded-2xl bg-[#0A0A0B]/92 border border-[#232328] p-5 sm:p-6 flex flex-col justify-between gap-5">
+                {xrayOn && (
+                  <div
+                    key={`${sampleIndex}-${xrayOn}`}
+                    aria-hidden="true"
+                    className="aegis-scanline pointer-events-none absolute inset-x-0 top-0 h-28 z-20"
+                  />
+                )}
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#232328]/80">
                     <div>

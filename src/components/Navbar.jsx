@@ -130,7 +130,7 @@ export default function Navbar({
               className={`px-4.5 py-2 rounded-full text-[13px] font-semibold transition-all duration-200 inline-flex items-center gap-2 whitespace-nowrap ${
                 pledgeSigned
                   ? 'bg-[#141416] text-[#FF7A3D] border border-[#FF4D00]/55 shadow-[0_0_18px_rgba(255,77,0,0.2)]'
-                  : 'bg-[#FF4D00] text-[#0A0A0B] hover:bg-[#FF6320] shadow-[0_0_24px_rgba(255,77,0,0.38)] hover:shadow-[0_0_32px_rgba(255,77,0,0.58)]'
+                  : 'aegis-shimmer bg-[#FF4D00] text-[#0A0A0B] hover:bg-[#FF6320] shadow-[0_0_24px_rgba(255,77,0,0.38)] hover:shadow-[0_0_32px_rgba(255,77,0,0.58)]'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -196,7 +196,7 @@ export default function Navbar({
                       setMobileOpen(false);
                       onTakePledge();
                     }}
-                    className="py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#FF4D00] text-[#0A0A0B]"
+                    className="aegis-shimmer py-2.5 px-4 rounded-xl text-sm font-semibold bg-[#FF4D00] text-[#0A0A0B]"
                   >
                     {pledgeSigned ? 'Pledge Active' : 'Take Pledge'}
                   </button>

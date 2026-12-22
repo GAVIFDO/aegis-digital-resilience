@@ -356,7 +356,7 @@ export default function AuthModal({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full py-2.5 rounded-full bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,77,0,0.34)] transition-colors disabled:opacity-65"
+                    className="aegis-shimmer w-full py-2.5 rounded-full bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[14px] font-semibold inline-flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,77,0,0.34)] transition-colors disabled:opacity-65"
                   >
                     {busy ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

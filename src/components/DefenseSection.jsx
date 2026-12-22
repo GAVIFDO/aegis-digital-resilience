@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import SpotlightCard from './SpotlightCard.jsx';
+import AnimatedNumber from './AnimatedNumber.jsx';
+import SectionPill from './SectionPill.jsx';
 import {
   AlertTriangle,
   Check,
@@ -226,9 +229,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
-          <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
-            Account Defense · Password Entropy Studio
-          </div>
+          <SectionPill label="Account Defense · Entropy Studio" className="mb-4" />
           <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-5xl text-[#F4F4F5] leading-[1.08]">
             Measure resistance in pure entropy.
           </h2>
@@ -240,7 +241,8 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <motion.div
+        <SpotlightCard
+          as="motion"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
@@ -342,7 +344,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                     Length
                   </div>
                   <div className="font-mono text-xl font-semibold text-[#F4F4F5] tabular-nums mt-0.5">
-                    {stats.length}
+                    <AnimatedNumber value={stats.length} />
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#141416] border border-[#232328] p-3">
@@ -350,7 +352,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                     Char Pool
                   </div>
                   <div className="font-mono text-xl font-semibold text-[#F4F4F5] tabular-nums mt-0.5">
-                    {stats.pool}
+                    <AnimatedNumber value={stats.pool} />
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#141416] border border-[#232328] p-3">
@@ -358,15 +360,26 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                     Entropy
                   </div>
                   <div className="font-mono text-xl font-semibold text-[#FF7A3D] tabular-nums mt-0.5">
-                    {stats.entropy}b
+                    <AnimatedNumber value={stats.entropy} suffix="b" />
                   </div>
                 </div>
-                <div className="rounded-xl bg-[#141416] border border-[#232328] p-3">
+                <div className="rounded-xl bg-[#141416] border border-[#232328] p-3 overflow-hidden">
                   <div className="font-mono text-[10px] tracking-[0.18em] text-[#9A9AA3] uppercase">
                     Crack Time
                   </div>
-                  <div className="font-mono text-[14px] font-semibold text-[#F4F4F5] mt-1.5 truncate">
-                    {stats.crackTime}
+                  <div className="font-mono text-[14px] font-semibold text-[#F4F4F5] mt-1.5 min-h-[20px]">
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={stats.crackTime}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18 }}
+                        className="block truncate"
+                      >
+                        {stats.crackTime}
+                      </motion.span>
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>
@@ -423,9 +436,10 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
               )}
             </div>
           </div>
-        </motion.div>
+        </SpotlightCard>
 
-        <motion.div
+        <SpotlightCard
+          as="motion"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
@@ -453,7 +467,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                 <button
                   type="button"
                   onClick={() => regenPhrase()}
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                  className="aegis-shimmer flex-1 py-2 px-3 rounded-xl bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Generate</span>
@@ -585,7 +599,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
             <Sparkles className="w-3.5 h-3.5 text-[#FF4D00]" />
             <span>Send to Entropy Analyzer</span>
           </button>
-        </motion.div>
+        </SpotlightCard>
       </div>
     </section>
   );

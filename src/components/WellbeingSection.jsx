@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   CheckCircle2,
   Clock,
@@ -9,6 +8,9 @@ import {
   RotateCcw,
   SunMedium,
 } from 'lucide-react';
+import SpotlightCard from './SpotlightCard.jsx';
+import AnimatedNumber from './AnimatedNumber.jsx';
+import SectionPill from './SectionPill.jsx';
 
 const DETOX_DAYS = [
   { day: 1, title: 'Morning Clarity', task: 'No phone feeds during the first 30 minutes awake.' },
@@ -82,9 +84,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
-          <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
-            Wellbeing · Screen Balance &amp; Detox
-          </div>
+          <SectionPill label="Wellbeing · Screen Balance & Detox" className="mb-4" />
           <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-5xl text-[#F4F4F5] leading-[1.08]">
             Reclaim attention, protect calm.
           </h2>
@@ -95,7 +95,8 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <motion.div
+        <SpotlightCard
+          as="motion"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
@@ -161,7 +162,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
                   Daily
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#F4F4F5] tabular-nums mt-1">
-                  {effectiveCutback.toFixed(1)}
+                  <AnimatedNumber value={effectiveCutback} decimals={1} />
                   <span className="text-xs text-[#8A8A93] ml-1">h</span>
                 </div>
               </div>
@@ -170,7 +171,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
                   Weekly
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#F4F4F5] tabular-nums mt-1">
-                  {weeklyReclaimed.toFixed(1)}
+                  <AnimatedNumber value={weeklyReclaimed} decimals={1} />
                   <span className="text-xs text-[#8A8A93] ml-1">h</span>
                 </div>
               </div>
@@ -179,7 +180,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
                   Yearly
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#FF7A3D] tabular-nums mt-1">
-                  {yearlyReclaimed}
+                  <AnimatedNumber value={yearlyReclaimed} />
                   <span className="text-xs text-[#F4F4F5]/70 ml-1">h</span>
                 </div>
               </div>
@@ -211,9 +212,10 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
               <span className="text-[#FF7A3D]">Reclaimed: {100 - retainedPct}%</span>
             </div>
           </div>
-        </motion.div>
+        </SpotlightCard>
 
-        <motion.div
+        <SpotlightCard
+          as="motion"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
@@ -296,7 +298,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
                 setDoneCycle(false);
                 setRunning(true);
               }}
-              className="py-2.5 px-3 rounded-xl bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+              className="aegis-shimmer py-2.5 px-3 rounded-xl bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
             >
               <Play className="w-3.5 h-3.5" />
               <span>Start</span>
@@ -322,10 +324,11 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
               <span>Reset</span>
             </button>
           </div>
-        </motion.div>
+        </SpotlightCard>
       </div>
 
-      <motion.div
+      <SpotlightCard
+        as="motion"
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.08 }}
@@ -415,7 +418,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
             </div>
           </div>
         </div>
-      </motion.div>
+      </SpotlightCard>
     </section>
   );
 }
