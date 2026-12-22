@@ -54,10 +54,10 @@ export default function Navbar({
       </div>
 
       <header
-        className={`fixed top-[2px] left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-[2px] left-0 right-0 z-50 transition-all duration-300 border-b ${
           scrolled
-            ? 'bg-[#0A0A0B]/82 backdrop-blur-xl border-b border-[#232328]'
-            : 'bg-[#0A0A0B]/55 backdrop-blur-md border-b border-[#232328]/45'
+            ? 'aegis-glass-strong border-white/10'
+            : 'bg-[#0A0A0B]/48 backdrop-blur-xl border-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
         }`}
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 h-[72px] flex items-center justify-between gap-4">
@@ -85,7 +85,7 @@ export default function Navbar({
 
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-[#141416]/85 border border-[#232328] backdrop-blur-lg"
+            className="hidden lg:flex items-center gap-1 p-1.5 rounded-full aegis-glass-pill"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
@@ -118,7 +118,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-4 py-2 rounded-full text-[13px] font-medium text-[#F4F4F5]/90 border border-[#232328] bg-[#141416]/80 hover:border-[#3A3A44] hover:bg-[#1B1B1F] transition-all duration-200 inline-flex items-center gap-2 whitespace-nowrap"
+              className="aegis-glass-pill px-4 py-2 rounded-full text-[13px] font-medium text-[#F4F4F5]/92 inline-flex items-center gap-2 whitespace-nowrap"
             >
               <User className="w-3.5 h-3.5 text-[#8A8A93]" />
               <span>{user ? user.handle : 'Sign In'}</span>

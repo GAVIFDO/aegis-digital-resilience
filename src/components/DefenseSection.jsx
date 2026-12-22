@@ -227,6 +227,11 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
       id="defense"
       className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-12 sm:py-16"
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+        <div className="absolute -right-24 top-10 w-[460px] h-[460px] rounded-full aegis-blob-orange" />
+        <div className="absolute -left-24 bottom-0 w-[400px] h-[400px] rounded-full aegis-blob-slate" />
+      </div>
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <SectionPill label="Account Defense · Entropy Studio" className="mb-4" />
@@ -247,7 +252,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.5 }}
-          className="lg:col-span-7 rounded-3xl aegis-glass border border-[#232328] p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.58)] flex flex-col justify-between gap-6"
+          className="lg:col-span-7 rounded-3xl aegis-glass p-6 sm:p-9 flex flex-col justify-between gap-6"
         >
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -444,7 +449,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.5, delay: 0.06 }}
-          className="lg:col-span-5 rounded-3xl aegis-glass border border-[#232328] p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.58)] flex flex-col justify-between gap-6"
+          className="lg:col-span-5 rounded-3xl aegis-glass p-6 sm:p-9 flex flex-col justify-between gap-6"
         >
           <div className="space-y-5">
             <div>

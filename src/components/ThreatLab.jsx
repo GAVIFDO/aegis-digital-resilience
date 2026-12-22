@@ -285,10 +285,8 @@ function StickyDeckCard({ index, total, containerRef, topOffset, children }) {
         style={{
           scale,
           transformOrigin: 'top center',
-          background:
-            'linear-gradient(145deg, #19191E 0%, #121215 55%, #0D0D10 100%)',
         }}
-        className="spotlight-card relative rounded-3xl border border-[#232328] shadow-[0_32px_90px_rgba(0,0,0,0.9)] overflow-hidden will-change-transform"
+        className="spotlight-card aegis-glass-sticky relative rounded-3xl overflow-hidden will-change-transform"
       >
         <div className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-[#FF4D00]/55 to-transparent" />
         {children}
@@ -377,6 +375,12 @@ export default function ThreatLab({
       id="threat-lab"
       className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-12 sm:py-16"
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+        <div className="absolute -left-32 top-24 w-[480px] h-[480px] rounded-full aegis-blob-orange" />
+        <div className="absolute -right-28 top-[38%] w-[440px] h-[440px] rounded-full aegis-blob-slate" />
+        <div className="absolute left-1/3 bottom-16 w-[420px] h-[420px] rounded-full aegis-blob-amber" />
+      </div>
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <SectionPill label="Threat Lab · Sticky Card Deck" className="mb-4" />

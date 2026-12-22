@@ -113,14 +113,118 @@
 }
 
 .aegis-glass {
-  background: linear-gradient(
-    145deg,
-    rgba(28, 28, 32, 0.78) 0%,
-    rgba(16, 16, 19, 0.88) 55%,
-    rgba(12, 12, 14, 0.94) 100%
-  );
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(20, 20, 24, 0.45) 42%, rgba(12, 12, 15, 0.56) 100%);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+.aegis-glass-strong {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(14, 14, 18, 0.68) 45%, rgba(10, 10, 13, 0.78) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 24px 72px rgba(0, 0, 0, 0.68);
+}
+
+.aegis-glass-sticky {
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.05) 0%, rgba(22, 22, 27, 0.96) 28%, rgba(13, 13, 16, 0.985) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 32px 90px rgba(0, 0, 0, 0.88);
+}
+
+.aegis-glass-pill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(20, 20, 24, 0.5) 100%);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 28px rgba(0, 0, 0, 0.48);
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.aegis-glass-pill:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(28, 24, 24, 0.58) 100%);
+  border-color: rgba(255, 77, 0, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 24px rgba(255, 77, 0, 0.22),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.aegis-glass-tile {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.045) 0%, rgba(14, 14, 18, 0.48) 100%);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 32px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.aegis-glass-tile:hover {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08) 0%, rgba(26, 20, 18, 0.58) 100%);
+  border-color: rgba(255, 77, 0, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 26px rgba(255, 77, 0, 0.18),
+    0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes blobDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, -26px, 0) scale(1.08);
+  }
+}
+
+@keyframes blobDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-34px, 28px, 0) scale(1.1);
+  }
+}
+
+.aegis-blob-orange {
+  background: radial-gradient(circle, rgba(255, 77, 0, 0.16) 0%, rgba(255, 77, 0, 0.05) 45%, transparent 72%);
+  filter: blur(56px);
+  animation: blobDriftA 18s ease-in-out infinite;
+}
+
+.aegis-blob-amber {
+  background: radial-gradient(circle, rgba(255, 138, 60, 0.13) 0%, rgba(184, 53, 0, 0.04) 48%, transparent 74%);
+  filter: blur(62px);
+  animation: blobDriftB 22s ease-in-out infinite;
+}
+
+.aegis-blob-slate {
+  background: radial-gradient(circle, rgba(130, 148, 178, 0.13) 0%, rgba(64, 76, 98, 0.04) 50%, transparent 74%);
+  filter: blur(60px);
+  animation: blobDriftB 24s ease-in-out infinite;
 }
 
 .spotlight-card {
@@ -145,7 +249,7 @@
   z-index: 1;
   background: radial-gradient(
     320px circle at var(--mx) var(--my),
-    rgba(255, 77, 0, 0.11),
+    rgba(255, 77, 0, 0.12),
     rgba(255, 138, 76, 0.04) 38%,
     transparent 68%
   );
@@ -303,6 +407,9 @@ input[type="range"].aegis-slider::-moz-range-thumb {
   .aegis-sonar,
   .aegis-sonar-delay,
   .aegis-scanline,
+  .aegis-blob-orange,
+  .aegis-blob-amber,
+  .aegis-blob-slate,
   .aegis-shimmer:hover::after {
     animation: none !important;
   }

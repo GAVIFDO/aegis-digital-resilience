@@ -82,6 +82,11 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
       id="wellbeing"
       className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-12 sm:py-16"
     >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+        <div className="absolute -left-24 top-16 w-[440px] h-[440px] rounded-full aegis-blob-amber" />
+        <div className="absolute -right-24 bottom-10 w-[460px] h-[460px] rounded-full aegis-blob-orange" />
+      </div>
+
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <SectionPill label="Wellbeing · Screen Balance & Detox" className="mb-4" />
@@ -101,7 +106,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.5 }}
-          className="lg:col-span-7 rounded-3xl aegis-glass border border-[#232328] p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.58)] flex flex-col justify-between gap-6"
+          className="lg:col-span-7 rounded-3xl aegis-glass p-6 sm:p-9 flex flex-col justify-between gap-6"
         >
           <div className="space-y-6">
             <div className="flex items-center gap-3">
@@ -220,7 +225,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.5, delay: 0.06 }}
-          className="lg:col-span-5 rounded-3xl aegis-glass border border-[#232328] p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.58)] flex flex-col justify-between gap-6"
+          className="lg:col-span-5 rounded-3xl aegis-glass p-6 sm:p-9 flex flex-col justify-between gap-6"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#0A0A0B] border border-[#232328] flex items-center justify-center">
@@ -333,7 +338,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.5, delay: 0.08 }}
-        className="mt-6 rounded-3xl aegis-glass border border-[#232328] p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.58)]"
+        className="mt-6 rounded-3xl aegis-glass p-6 sm:p-9"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#232328]">
           <div className="flex items-center gap-3">

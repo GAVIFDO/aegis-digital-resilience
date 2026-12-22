@@ -45,7 +45,7 @@ export default function Footer({ onJumpToSection }) {
   };
 
   return (
-    <footer className="no-print relative z-10 border-t border-[#232328] bg-[#0A0A0B]/92 backdrop-blur-xl">
+    <footer className="no-print relative z-10 border-t border-white/10 aegis-glass-strong">
       <div className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-[#FF4D00]/40 to-transparent" />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-12 pb-8 sm:pt-14 sm:pb-9">
@@ -79,7 +79,7 @@ export default function Footer({ onJumpToSection }) {
                 href="https://wa.me/94719537757"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 px-4 py-2 rounded-full aegis-glass border border-[#232328] hover:border-[#FF4D00]/55 text-[12.5px] font-medium text-[#F4F4F5]/90 hover:text-[#F4F4F5] transition-all duration-200 hover:shadow-[0_0_20px_rgba(255,77,0,0.2)]"
+                className="aegis-glass-pill group inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-medium text-[#F4F4F5]/92 hover:text-[#F4F4F5]"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-[#FF4D00] transition-transform duration-200 group-hover:scale-110" />
                 <span>WhatsApp</span>
@@ -90,7 +90,7 @@ export default function Footer({ onJumpToSection }) {
                   href={EMAIL_COMPOSE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 px-4 py-2 rounded-full aegis-glass border border-[#232328] hover:border-[#FF4D00]/55 text-[12.5px] font-medium text-[#F4F4F5]/90 hover:text-[#F4F4F5] transition-all duration-200 hover:shadow-[0_0_20px_rgba(255,77,0,0.2)]"
+                  className="aegis-glass-pill group inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-medium text-[#F4F4F5]/92 hover:text-[#F4F4F5]"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#FF4D00] transition-transform duration-200 group-hover:scale-110" />
                   <span>Email</span>
@@ -100,10 +100,10 @@ export default function Footer({ onJumpToSection }) {
                   onClick={handleCopyEmail}
                   aria-label={copied ? 'Email copied' : 'Copy email address'}
                   title={copied ? 'Copied' : `Copy ${EMAIL_ADDRESS}`}
-                  className={`inline-flex items-center gap-1.5 h-[36px] px-2.5 rounded-full aegis-glass border text-[11px] font-mono transition-all duration-200 ${
+                  className={`aegis-glass-pill inline-flex items-center gap-1.5 h-[36px] px-2.5 rounded-full text-[11px] font-mono ${
                     copied
-                      ? 'border-[#FF4D00]/65 text-[#FF7A3D] shadow-[0_0_16px_rgba(255,77,0,0.25)]'
-                      : 'border-[#232328] text-[#8A8A93] hover:text-[#F4F4F5] hover:border-[#FF4D00]/55'
+                      ? '!border-[#FF4D00]/65 text-[#FF7A3D] shadow-[0_0_16px_rgba(255,77,0,0.25)]'
+                      : 'text-[#8A8A93] hover:text-[#F4F4F5]'
                   }`}
                 >
                   {copied ? (
@@ -121,7 +121,7 @@ export default function Footer({ onJumpToSection }) {
                 href="https://www.instagram.com/gaviya_fdo/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 px-4 py-2 rounded-full aegis-glass border border-[#232328] hover:border-[#FF4D00]/55 text-[12.5px] font-medium text-[#F4F4F5]/90 hover:text-[#F4F4F5] transition-all duration-200 hover:shadow-[0_0_20px_rgba(255,77,0,0.2)]"
+                className="aegis-glass-pill group inline-flex items-center gap-2 px-4 py-2 rounded-full text-[12.5px] font-medium text-[#F4F4F5]/92 hover:text-[#F4F4F5]"
               >
                 <Instagram className="w-3.5 h-3.5 text-[#FF4D00] transition-transform duration-200 group-hover:scale-110" />
                 <span>Instagram</span>

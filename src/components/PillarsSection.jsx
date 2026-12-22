@@ -147,7 +147,7 @@ function TiltPillarCard({ pillar, scoreValue, maxScore, onAction, index }) {
           rotateY,
           transformStyle: 'preserve-3d',
         }}
-        className="spotlight-card group relative h-full rounded-3xl aegis-glass border border-[#232328] hover:border-[#FF4D00]/35 transition-colors duration-300 p-7 sm:p-8 flex flex-col justify-between overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.62)]"
+        className="spotlight-card group relative h-full rounded-3xl aegis-glass transition-colors duration-300 p-7 sm:p-8 flex flex-col justify-between overflow-hidden"
       >
         <motion.div
           className="pointer-events-none absolute inset-0 rounded-3xl transition-opacity duration-300"
@@ -286,8 +286,16 @@ export default function PillarsSection({ pillarScores, onJumpToLab }) {
         <MarqueeTrack baseVelocity={2.4} outlined />
       </div>
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-20">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-20">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-6 -left-24 w-[420px] h-[420px] rounded-full aegis-blob-orange"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 -right-24 w-[380px] h-[380px] rounded-full aegis-blob-slate"
+        />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
             <SectionPill label="Core Architecture" className="mb-4" />
             <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-5xl text-[#F4F4F5] leading-[1.08]">

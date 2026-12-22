@@ -219,10 +219,10 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   x: node.layer === 'near' ? orbitNearX : orbitFarX,
                   y: node.layer === 'near' ? orbitNearY : orbitFarY,
                 }}
-                className={`hidden md:inline-flex pointer-events-none absolute ${node.pos} z-20 items-center gap-1.5 px-3 py-1 rounded-full bg-[#141416]/88 border border-[#232328] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.55)] whitespace-nowrap`}
+                className={`hidden md:inline-flex aegis-glass-pill absolute ${node.pos} z-20 items-center gap-1.5 px-3 py-1.5 rounded-full whitespace-nowrap`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.85)] shrink-0" />
-                <span className="font-mono text-[10px] tracking-[0.18em] text-[#B4B4BE] uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.9)] shrink-0" />
+                <span className="font-mono text-[10px] tracking-[0.18em] text-[#D4D4DC] uppercase">
                   {node.label}
                 </span>
               </motion.div>
@@ -236,7 +236,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
               }}
               className="relative w-full h-full rounded-full flex items-center justify-center"
             >
-              <div className="absolute inset-[16px] rounded-full border border-[#232328]/90 bg-[#141416]/60 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.08)]" />
+              <div className="absolute inset-[16px] rounded-full border border-white/10 bg-[#141418]/42 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.14)]" />
 
               <motion.div
                 className="absolute inset-[16px] rounded-full pointer-events-none transition-opacity duration-300"
@@ -259,9 +259,14 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                     <stop offset="100%" stopColor="#B83500" />
                   </linearGradient>
                   <linearGradient id="hero-shield-shell" x1="180" y1="84" x2="180" y2="276" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#26262E" />
-                    <stop offset="45%" stopColor="#141416" />
-                    <stop offset="100%" stopColor="#0A0A0B" />
+                    <stop offset="0%" stopColor="rgba(48, 48, 58, 0.72)" />
+                    <stop offset="48%" stopColor="rgba(20, 20, 26, 0.56)" />
+                    <stop offset="100%" stopColor="rgba(10, 10, 13, 0.78)" />
+                  </linearGradient>
+                  <linearGradient id="hero-shield-sheen" x1="115" y1="88" x2="235" y2="205" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="rgba(255, 255, 255, 0.22)" />
+                    <stop offset="38%" stopColor="rgba(255, 255, 255, 0.06)" />
+                    <stop offset="62%" stopColor="rgba(255, 255, 255, 0)" />
                   </linearGradient>
                   <linearGradient id="hero-shield-edge" x1="108" y1="88" x2="252" y2="268" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="rgba(255, 138, 76, 0.9)" />
@@ -381,13 +386,17 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                     strokeWidth="1.6"
                   />
                   <path
+                    d="M180 86L252 114V162L108 192V114L180 86Z"
+                    fill="url(#hero-shield-sheen)"
+                  />
+                  <path
                     d="M180 96L242 121V174.5C242 216.2 215.2 248.6 180 262.4V96Z"
                     fill="rgba(255, 77, 0, 0.06)"
                   />
                   <path
                     d="M180 96L242 121V174.5C242 216.2 215.2 248.6 180 262.4C144.8 248.6 118 216.2 118 174.5V121L180 96Z"
                     fill="none"
-                    stroke="rgba(244, 244, 245, 0.09)"
+                    stroke="rgba(255, 255, 255, 0.14)"
                     strokeWidth="1"
                   />
                 </motion.g>
@@ -424,7 +433,11 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
           transition={{ duration: 0.65, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
           className="mt-5 sm:mt-6 w-full max-w-2xl"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2 rounded-2xl bg-[#141416]/88 border border-[#232328] backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.5)]">
+          <div className="relative overflow-hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2.5 rounded-2xl aegis-glass">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
+            />
             {quickControls.map((control) => {
               const Icon = control.icon;
               return (
@@ -432,7 +445,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   key={control.id}
                   type="button"
                   onClick={() => onJumpToLab(control.id)}
-                  className="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[#232328]/85 bg-[#0A0A0B]/78 hover:bg-[#19191E] hover:border-[#FF4D00]/50 transition-all duration-200 text-left"
+                  className="aegis-glass-tile group relative flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span

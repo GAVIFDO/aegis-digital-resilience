@@ -132,7 +132,7 @@ export default function AuthModal({
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-3xl aegis-glass border border-[#232328] p-7 shadow-[0_32px_90px_rgba(0,0,0,0.85)] relative overflow-hidden"
+            className="w-full max-w-md rounded-3xl aegis-glass-strong p-7 relative overflow-hidden"
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FF4D00]/75 to-transparent" />
 

@@ -288,6 +288,10 @@ export default function CommunitySection({
         id="community"
         className="no-print relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 pb-16 sm:pb-20 space-y-12 sm:space-y-14"
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden -z-10">
+          <div className="absolute left-1/4 top-10 w-[460px] h-[460px] rounded-full aegis-blob-orange" />
+          <div className="absolute -right-24 bottom-20 w-[440px] h-[440px] rounded-full aegis-blob-slate" />
+        </div>
         <div className="mx-auto max-w-3xl">
           {!user && (
             <div className="mb-6 rounded-2xl bg-[#141416]/85 border border-[#232328] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -313,7 +317,7 @@ export default function CommunitySection({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.55 }}
-            className="relative overflow-hidden rounded-3xl aegis-glass border border-[#232328] p-7 sm:p-11 shadow-[0_30px_90px_rgba(0,0,0,0.7)] text-center"
+            className="relative overflow-hidden rounded-3xl aegis-glass p-7 sm:p-11 text-center"
           >
             <div
               className="pointer-events-none absolute left-1/2 -top-24 -translate-x-1/2 w-96 h-64 rounded-full"
@@ -429,7 +433,7 @@ export default function CommunitySection({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.55 }}
-          className="rounded-3xl aegis-glass border border-[#232328] p-6 sm:p-10 shadow-[0_28px_80px_rgba(0,0,0,0.62)] space-y-7"
+          className="rounded-3xl aegis-glass p-6 sm:p-10 space-y-7"
         >
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#232328]">
             <div>
@@ -578,7 +582,7 @@ export default function CommunitySection({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.22 }}
-                      className="rounded-2xl bg-[#0A0A0B]/92 border border-[#232328] hover:border-[#383842] p-5 flex flex-col justify-between gap-4 transition-colors"
+                      className="aegis-glass-tile rounded-2xl p-5 flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
