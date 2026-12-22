@@ -31,7 +31,6 @@ import {
   serverTimestamp,
   updateDoc,
 } from 'firebase/firestore';
-import ShieldMark from './ShieldMark.jsx';
 import { CREATOR_EMAIL, db, isFirebaseConfigured } from '../lib/firebase.js';
 
 const TIP_CATEGORIES = ['All', 'Scams', 'Passwords', 'Kindness', 'Detox'];
@@ -141,7 +140,6 @@ export default function CommunitySection({
   syncStatus,
   onOpenAuth,
   onNotify,
-  onJumpToSection,
 }) {
   const [newRule, setNewRule] = useState('');
   const [tips, setTips] = useState([]);
@@ -639,43 +637,6 @@ export default function CommunitySection({
           )}
         </motion.div>
       </section>
-
-      <footer className="no-print relative z-10 border-t border-[#232328] bg-[#0A0A0B]/85 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <button
-            type="button"
-            onClick={() => onJumpToSection('overview')}
-            className="flex items-center gap-3 group"
-          >
-            <ShieldMark className="w-7 h-7 transition-transform duration-300 group-hover:scale-105" />
-            <div className="text-left">
-              <div className="font-display font-bold tracking-[0.2em] text-[13px] text-[#F4F4F5]">
-                AEGIS
-              </div>
-              <div className="font-mono text-[9px] tracking-[0.22em] text-[#8A8A93] uppercase">
-                Digital Resilience Lab
-              </div>
-            </div>
-          </button>
-
-          <div className="flex flex-wrap items-center justify-center gap-6 text-[13px] text-[#8A8A93]">
-            {['overview', 'threat-lab', 'defense', 'wellbeing', 'community'].map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onJumpToSection(id)}
-                className="hover:text-[#F4F4F5] capitalize transition-colors"
-              >
-                {id === 'threat-lab' ? 'Threat Lab' : id}
-              </button>
-            ))}
-          </div>
-
-          <div className="font-mono text-[10px] tracking-[0.18em] text-[#8A8A93] uppercase">
-            {isFirebaseConfigured ? 'Firebase Sync Ready' : 'Local-First Mode'}
-          </div>
-        </div>
-      </footer>
 
       <div className="print-only-certificate">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #FF4D00', paddingBottom: '16px', marginBottom: '24px' }}>

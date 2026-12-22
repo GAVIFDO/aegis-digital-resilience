@@ -10,6 +10,7 @@ import ThreatLab from './components/ThreatLab.jsx';
 import DefenseSection from './components/DefenseSection.jsx';
 import WellbeingSection from './components/WellbeingSection.jsx';
 import CommunitySection from './components/CommunitySection.jsx';
+import Footer from './components/Footer.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import useAuth from './hooks/useAuth.js';
 import { isFirebaseConfigured } from './lib/firebase.js';
@@ -396,9 +397,10 @@ export default function App() {
           syncStatus={syncStatus}
           onOpenAuth={() => setAuthOpen(true)}
           onNotify={notify}
-          onJumpToSection={jumpToSection}
         />
       </main>
+
+      <Footer onJumpToSection={jumpToSection} />
 
       <AuthModal
         open={authOpen}
