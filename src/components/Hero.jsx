@@ -3,6 +3,7 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from 'framer-motion';
@@ -13,10 +14,10 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const TICK_COUNT = 48;
 
 const ORBIT_NODES = [
-  { id: 'phishing', label: 'PHISHING', pos: '-left-24 top-10', depth: -18 },
-  { id: 'entropy', label: 'ENTROPY', pos: '-right-24 top-14', depth: 20 },
-  { id: 'kindness', label: 'KINDNESS', pos: '-left-28 bottom-12', depth: 16 },
-  { id: 'detox', label: 'DETOX', pos: '-right-20 bottom-10', depth: -16 },
+  { id: 'phishing', label: 'PHISHING', pos: 'right-[calc(100%+26px)] top-[20%]', layer: 'near' },
+  { id: 'entropy', label: 'ENTROPY', pos: 'left-[calc(100%+26px)] top-[20%]', layer: 'near' },
+  { id: 'kindness', label: 'KINDNESS', pos: 'right-[calc(100%+26px)] bottom-[20%]', layer: 'far' },
+  { id: 'detox', label: 'DETOX', pos: 'left-[calc(100%+26px)] bottom-[20%]', layer: 'far' },
 ];
 
 function getTier(score) {
@@ -28,6 +29,7 @@ function getTier(score) {
 
 export default function Hero({ score, completedLabs, onJumpToLab }) {
   const stageRef = useRef(null);
+  const reducedMotion = useReducedMotion();
   const [displayScore, setDisplayScore] = useState(score);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -38,12 +40,12 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
 
   const rotateX = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
   const rotateY = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
-  const innerX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
-  const innerY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
-  const orbitNegX = useTransform(smoothX, [-0.5, 0.5], [16, -16]);
-  const orbitNegY = useTransform(smoothY, [-0.5, 0.5], [12, -12]);
-  const orbitPosX = useTransform(smoothX, [-0.5, 0.5], [-18, 18]);
-  const orbitPosY = useTransform(smoothY, [-0.5, 0.5], [-14, 14]);
+  const innerX = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
+  const innerY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
+  const orbitNearX = useTransform(smoothX, [-0.5, 0.5], [-12, 12]);
+  const orbitNearY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+  const orbitFarX = useTransform(smoothX, [-0.5, 0.5], [10, -10]);
+  const orbitFarY = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
   const glintX = useTransform(smoothX, [-0.5, 0.5], [18, 82]);
   const glintY = useTransform(smoothY, [-0.5, 0.5], [16, 84]);
   const radialGlint = useMotionTemplate`radial-gradient(280px circle at ${glintX}% ${glintY}%, rgba(255, 77, 0, 0.24), transparent 65%)`;
@@ -184,7 +186,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute w-[290px] h-[290px] sm:w-[344px] sm:h-[344px] rounded-full"
+            className="pointer-events-none absolute inset-0 m-auto w-[344px] h-[344px] rounded-full"
             style={{
               background:
                 'radial-gradient(circle, rgba(255,77,0,0.22) 0%, rgba(255,77,0,0.06) 44%, rgba(10,10,11,0) 74%)',
@@ -193,11 +195,11 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
 
           <div
             aria-hidden="true"
-            className="aegis-sonar pointer-events-none absolute w-[268px] h-[268px] sm:w-[322px] sm:h-[322px] rounded-full border border-[#FF4D00]/45"
+            className="aegis-sonar pointer-events-none absolute inset-0 m-auto w-[306px] h-[306px] sm:w-[322px] sm:h-[322px] rounded-full border border-[#FF4D00]/45"
           />
           <div
             aria-hidden="true"
-            className="aegis-sonar-delay pointer-events-none absolute w-[268px] h-[268px] sm:w-[322px] sm:h-[322px] rounded-full border border-[#FF4D00]/35"
+            className="aegis-sonar-delay pointer-events-none absolute inset-0 m-auto w-[306px] h-[306px] sm:w-[322px] sm:h-[322px] rounded-full border border-[#FF4D00]/35"
           />
 
           <div
@@ -206,20 +208,20 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
             onPointerEnter={() => setIsHovered(true)}
             onPointerLeave={handlePointerLeave}
             data-cursor="interactive"
-            className="relative w-[272px] h-[272px] sm:w-[310px] sm:h-[310px] xl:w-[328px] xl:h-[328px] flex items-center justify-center select-none"
+            className="relative w-[276px] h-[276px] sm:w-[316px] sm:h-[316px] xl:w-[332px] xl:h-[332px] flex items-center justify-center select-none"
             style={{ perspective: 1100 }}
           >
-            {ORBIT_NODES.map((node, idx) => (
+            {ORBIT_NODES.map((node) => (
               <motion.div
                 key={node.id}
                 aria-hidden="true"
                 style={{
-                  x: idx % 2 === 0 ? orbitNegX : orbitPosX,
-                  y: idx < 2 ? orbitNegY : orbitPosY,
+                  x: node.layer === 'near' ? orbitNearX : orbitFarX,
+                  y: node.layer === 'near' ? orbitNearY : orbitFarY,
                 }}
-                className={`hidden md:inline-flex pointer-events-none absolute ${node.pos} z-20 items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#141416]/88 border border-[#232328] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.55)]`}
+                className={`hidden md:inline-flex pointer-events-none absolute ${node.pos} z-20 items-center gap-1.5 px-3 py-1 rounded-full bg-[#141416]/88 border border-[#232328] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.55)] whitespace-nowrap`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.85)]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] shadow-[0_0_8px_rgba(255,77,0,0.85)] shrink-0" />
                 <span className="font-mono text-[10px] tracking-[0.18em] text-[#B4B4BE] uppercase">
                   {node.label}
                 </span>
@@ -234,10 +236,10 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
               }}
               className="relative w-full h-full rounded-full flex items-center justify-center"
             >
-              <div className="absolute inset-4 rounded-full border border-[#232328]/90 bg-[#141416]/60 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.08)]" />
+              <div className="absolute inset-[16px] rounded-full border border-[#232328]/90 bg-[#141416]/60 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.08)]" />
 
               <motion.div
-                className="absolute inset-4 rounded-full pointer-events-none transition-opacity duration-300"
+                className="absolute inset-[16px] rounded-full pointer-events-none transition-opacity duration-300"
                 style={{
                   background: radialGlint,
                   opacity: isHovered ? 1 : 0.48,
@@ -246,7 +248,7 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
 
               <svg
                 viewBox="0 0 360 360"
-                className="relative w-full h-full z-10 overflow-visible"
+                className="absolute inset-0 m-auto w-full h-full z-10 overflow-visible"
                 role="img"
                 aria-label={`Resilience Score ${displayScore} out of 100`}
               >
@@ -256,12 +258,12 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                     <stop offset="48%" stopColor="#FF4D00" />
                     <stop offset="100%" stopColor="#B83500" />
                   </linearGradient>
-                  <linearGradient id="hero-shield-shell" x1="180" y1="88" x2="180" y2="274" gradientUnits="userSpaceOnUse">
+                  <linearGradient id="hero-shield-shell" x1="180" y1="84" x2="180" y2="276" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#26262E" />
                     <stop offset="45%" stopColor="#141416" />
                     <stop offset="100%" stopColor="#0A0A0B" />
                   </linearGradient>
-                  <linearGradient id="hero-shield-edge" x1="110" y1="90" x2="250" y2="265" gradientUnits="userSpaceOnUse">
+                  <linearGradient id="hero-shield-edge" x1="108" y1="88" x2="252" y2="268" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="rgba(255, 138, 76, 0.9)" />
                     <stop offset="50%" stopColor="rgba(255, 77, 0, 0.45)" />
                     <stop offset="100%" stopColor="rgba(255, 255, 255, 0.16)" />
@@ -275,33 +277,51 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   </filter>
                 </defs>
 
-                <motion.circle
-                  cx="180"
-                  cy="180"
-                  r="174"
-                  fill="none"
-                  stroke="#FF4D00"
-                  strokeOpacity="0.28"
-                  strokeWidth="1"
-                  strokeDasharray="16 14 4 14"
-                  style={{ originX: '180px', originY: '180px' }}
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-                />
+                <g>
+                  <circle
+                    cx="180"
+                    cy="180"
+                    r="174"
+                    fill="none"
+                    stroke="#FF4D00"
+                    strokeOpacity="0.28"
+                    strokeWidth="1"
+                    strokeDasharray="16 14 4 14"
+                  />
+                  {!reducedMotion && (
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from="0 180 180"
+                      to="360 180 180"
+                      dur="48s"
+                      repeatCount="indefinite"
+                    />
+                  )}
+                </g>
 
-                <motion.circle
-                  cx="180"
-                  cy="180"
-                  r="114"
-                  fill="none"
-                  stroke="#F4F4F5"
-                  strokeOpacity="0.14"
-                  strokeWidth="1"
-                  strokeDasharray="3 9"
-                  style={{ originX: '180px', originY: '180px' }}
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}
-                />
+                <g>
+                  <circle
+                    cx="180"
+                    cy="180"
+                    r="116"
+                    fill="none"
+                    stroke="#F4F4F5"
+                    strokeOpacity="0.16"
+                    strokeWidth="1"
+                    strokeDasharray="3 9"
+                  />
+                  {!reducedMotion && (
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from="360 180 180"
+                      to="0 180 180"
+                      dur="34s"
+                      repeatCount="indefinite"
+                    />
+                  )}
+                </g>
 
                 {ticks.map((t) => {
                   const lit = t.threshold <= displayScore;
@@ -355,19 +375,19 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
 
                 <motion.g style={{ x: innerX, y: innerY }}>
                   <path
-                    d="M180 96L240 120V176C240 218.5 214.2 252.8 180 266C145.8 252.8 120 218.5 120 176V120L180 96Z"
+                    d="M180 84L254 113V176C254 225.5 221.8 263.2 180 278C138.2 263.2 106 225.5 106 176V113L180 84Z"
                     fill="url(#hero-shield-shell)"
                     stroke="url(#hero-shield-edge)"
                     strokeWidth="1.6"
                   />
                   <path
-                    d="M180 107L230 127V175C230 210 209.2 239.2 180 251.5V107Z"
+                    d="M180 96L242 121V174.5C242 216.2 215.2 248.6 180 262.4V96Z"
                     fill="rgba(255, 77, 0, 0.06)"
                   />
                   <path
-                    d="M180 107L230 127V175C230 210 209.2 239.2 180 251.5C150.8 239.2 130 210 130 175V127L180 107Z"
+                    d="M180 96L242 121V174.5C242 216.2 215.2 248.6 180 262.4C144.8 248.6 118 216.2 118 174.5V121L180 96Z"
                     fill="none"
-                    stroke="rgba(244, 244, 245, 0.08)"
+                    stroke="rgba(244, 244, 245, 0.09)"
                     strokeWidth="1"
                   />
                 </motion.g>
@@ -379,18 +399,18 @@ export default function Hero({ score, completedLabs, onJumpToLab }) {
                   y: innerY,
                   transform: 'translateZ(36px)',
                 }}
-                className="pointer-events-none absolute z-20 flex flex-col items-center justify-center"
+                className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center pb-2"
               >
-                <span className="font-mono text-[10px] tracking-[0.24em] text-[#9A9AA3] uppercase mb-1">
+                <span className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.22em] text-[#9A9AA3] uppercase leading-none mb-1.5">
                   Resilience
                 </span>
-                <div className="flex items-baseline gap-1">
-                  <span className="font-mono font-semibold text-[46px] sm:text-[50px] leading-none tracking-[-0.04em] text-[#F4F4F5] tabular-nums">
+                <div className="flex items-baseline justify-center gap-0.5 leading-none">
+                  <span className="font-mono font-semibold text-[42px] sm:text-[48px] leading-none tracking-[-0.04em] text-[#F4F4F5] tabular-nums">
                     {displayScore}
                   </span>
-                  <span className="font-mono text-[11px] text-[#8A8A93]">/100</span>
+                  <span className="font-mono text-[10.5px] sm:text-[11px] text-[#8A8A93]">/100</span>
                 </div>
-                <span className="mt-2 px-2.5 py-0.5 rounded-full bg-[#FF4D00]/14 border border-[#FF4D00]/40 font-mono text-[10px] tracking-[0.18em] text-[#FF8A4C] uppercase">
+                <span className="mt-2 px-2.5 py-[3px] rounded-full bg-[#FF4D00]/14 border border-[#FF4D00]/40 font-mono text-[8.5px] sm:text-[9.5px] tracking-[0.16em] text-[#FF8A4C] uppercase leading-none whitespace-nowrap">
                   {tierLabel}
                 </span>
               </motion.div>
