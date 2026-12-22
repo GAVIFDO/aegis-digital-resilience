@@ -6,23 +6,20 @@ import TechCursor from './components/TechCursor.jsx';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
 import PillarsSection from './components/PillarsSection.jsx';
-import LabsSection from './components/LabsSection.jsx';
+import ThreatLab from './components/ThreatLab.jsx';
+import DefenseSection from './components/DefenseSection.jsx';
+import WellbeingSection from './components/WellbeingSection.jsx';
 import CommunitySection from './components/CommunitySection.jsx';
 import AuthModal from './components/AuthModal.jsx';
 
 const BASE_RESILIENCE_SCORE = 44;
 const SECTION_ORDER = ['overview', 'threat-lab', 'defense', 'wellbeing', 'community'];
-const HABIT_POINTS = {
-  notifications: 3,
-  curfew: 4,
-  pause: 3,
-};
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('overview');
-  const [scamScore, setScamScore] = useState(0);
+  const [threatScore, setThreatScore] = useState(0);
   const [defenseScore, setDefenseScore] = useState(0);
-  const [selectedHabits, setSelectedHabits] = useState([]);
+  const [completedDays, setCompletedDays] = useState([]);
   const [pledgeSigned, setPledgeSigned] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [user, setUser] = useState(null);
@@ -32,14 +29,14 @@ export default function App() {
   const lockingNavRef = useRef(false);
 
   const wellbeingScore = useMemo(
-    () => selectedHabits.reduce((sum, id) => sum + (HABIT_POINTS[id] || 0), 0),
-    [selectedHabits]
+    () => Math.round((completedDays.length / 7) * 10),
+    [completedDays]
   );
 
   const totalScore = Math.min(
     100,
     BASE_RESILIENCE_SCORE +
-      scamScore +
+      threatScore +
       defenseScore +
       wellbeingScore +
       (pledgeSigned ? 10 : 0)
@@ -75,16 +72,14 @@ export default function App() {
 
       const anchorLine = scrollY + Math.min(260, window.innerHeight * 0.34);
       let current = 'overview';
-      let lastTop = -1;
 
       for (let i = 0; i < SECTION_ORDER.length; i += 1) {
         const id = SECTION_ORDER[i];
         const el = document.getElementById(id);
         if (!el) continue;
         const absTop = el.getBoundingClientRect().top + scrollY;
-        if (absTop <= anchorLine && Math.abs(absTop - lastTop) > 40) {
+        if (absTop <= anchorLine) {
           current = id;
-          lastTop = absTop;
         }
       }
 
@@ -112,11 +107,11 @@ export default function App() {
     }, 680);
   }, []);
 
-  const handleScamComplete = useCallback(
+  const handleThreatUpdate = useCallback(
     (pts) => {
-      setScamScore((prev) => {
-        if (prev >= pts) return prev;
-        notify(`+${pts - prev} PTS · Threat scan verified`);
+      setThreatScore((prev) => {
+        if (pts <= prev) return prev;
+        notify(`+${pts - prev} PTS · Threat Lab progress saved`);
         return pts;
       });
     },
@@ -127,20 +122,25 @@ export default function App() {
     (pts) => {
       setDefenseScore((prev) => {
         if (pts <= prev) return prev;
-        if (pts >= 18) notify(`+${pts - prev} PTS · Passphrase hardened`);
+        if (pts >= 18) notify(`+${pts - prev} PTS · Account defense hardened`);
         return pts;
       });
     },
     [notify]
   );
 
-  const handleToggleHabit = useCallback(
-    (habitId) => {
-      setSelectedHabits((prev) => {
-        const exists = prev.includes(habitId);
-        if (exists) return prev.filter((item) => item !== habitId);
-        notify(`+${HABIT_POINTS[habitId]} PTS · Healthy habit active`);
-        return [...prev, habitId];
+  const handleToggleDay = useCallback(
+    (day) => {
+      setCompletedDays((prev) => {
+        const exists = prev.includes(day);
+        if (exists) return prev.filter((d) => d !== day);
+        const next = [...prev, day];
+        if (next.length === 7) {
+          notify('7-Day Digital Detox complete · 10/10 PTS');
+        } else {
+          notify(`Day 0${day} logged · ${next.length}/7 Detox`);
+        }
+        return next;
       });
     },
     [notify]
@@ -180,29 +180,36 @@ export default function App() {
         <Hero
           score={totalScore}
           completedLabs={{
-            scam: scamScore >= 18,
+            scam: threatScore >= 18,
             password: defenseScore >= 18,
-            detox: wellbeingScore >= 10,
+            detox: completedDays.length >= 7,
           }}
           onJumpToLab={jumpToSection}
         />
 
         <PillarsSection
           pillarScores={{
-            threat: scamScore,
+            threat: threatScore,
             defense: defenseScore,
             wellbeing: wellbeingScore,
           }}
           onJumpToLab={jumpToSection}
         />
 
-        <LabsSection
-          scamDone={scamScore >= 18}
-          onScamComplete={handleScamComplete}
+        <ThreatLab
+          threatScore={threatScore}
+          onUpdateThreatBreakdown={handleThreatUpdate}
+        />
+
+        <DefenseSection
           defenseScore={defenseScore}
           onDefenseUpdate={handleDefenseUpdate}
-          selectedHabits={selectedHabits}
-          onToggleHabit={handleToggleHabit}
+        />
+
+        <WellbeingSection
+          completedDays={completedDays}
+          onToggleDay={handleToggleDay}
+          wellbeingScore={wellbeingScore}
         />
 
         <CommunitySection
