@@ -2,7 +2,7 @@ import { getApp, getApps, initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-const firebaseConfig = {
+const cfg = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
@@ -11,17 +11,14 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
 };
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey &&
-    firebaseConfig.authDomain &&
-    firebaseConfig.projectId &&
-    firebaseConfig.appId
+export const isFirebaseReady = Boolean(
+  cfg.apiKey && cfg.authDomain && cfg.projectId && cfg.appId
 );
 
-export const app = isFirebaseConfigured
+export const app = isFirebaseReady
   ? getApps().length
     ? getApp()
-    : initializeApp(firebaseConfig)
+    : initializeApp(cfg)
   : null;
 
 export const auth = app ? getAuth(app) : null;

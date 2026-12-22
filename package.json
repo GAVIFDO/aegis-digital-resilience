@@ -1,5 +1,7 @@
 {
   "name": "aegis-digital-resilience-lab",
+  "description": "AEGIS Digital Resilience web application",
+  "author": "Gaviru Fernando",
   "private": true,
   "version": "1.0.0",
   "type": "module",

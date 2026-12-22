@@ -39,8 +39,8 @@ export default function Footer({ onJumpToSection }) {
     <footer className="no-print relative z-10 border-t border-[#232328] bg-[#0A0A0B]/92 backdrop-blur-xl">
       <div className="pointer-events-none h-px w-full bg-gradient-to-r from-transparent via-[#FF4D00]/40 to-transparent" />
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-14 pb-8 sm:pt-16 sm:pb-10">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pb-12 border-b border-[#232328]/90">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-12 pb-8 sm:pt-14 sm:pb-9">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pb-10 border-b border-[#232328]/90">
           <div className="space-y-5 max-w-md">
             <button
               type="button"

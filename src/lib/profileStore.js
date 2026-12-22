@@ -1,16 +1,16 @@
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from './firebase.js';
+import { db, isFirebaseReady } from './firebase.js';
 
 export const STORAGE_KEY = 'aegis_resilience_profile_v1';
 
-export const DEFAULT_DIGITAL_RULES = [
+export const DEFAULT_RULES = [
   'Pause and verify before clicking urgent links or sharing codes.',
   'Use unique, high-entropy passphrases and strong 2FA on key accounts.',
   'Respond with calm dignity and stand up for targets of online cruelty.',
   'Protect deep focus with intentional offline resets and night curfews.',
 ];
 
-export const DEFAULT_PROFILE = {
+export const EMPTY_PROFILE = {
   threatScore: 0,
   sampleAnswers: {},
   urlInspected: false,
@@ -20,48 +20,13 @@ export const DEFAULT_PROFILE = {
   pledgeSigned: false,
   pledgeName: '',
   pledgeDate: '',
-  digitalRules: DEFAULT_DIGITAL_RULES,
+  digitalRules: DEFAULT_RULES,
 };
 
-export function loadLocalProfile() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_PROFILE };
-    const parsed = JSON.parse(raw);
-    return {
-      ...DEFAULT_PROFILE,
-      ...parsed,
-      sampleAnswers:
-        parsed.sampleAnswers && typeof parsed.sampleAnswers === 'object'
-          ? parsed.sampleAnswers
-          : {},
-      completedDays: Array.isArray(parsed.completedDays) ? parsed.completedDays : [],
-      digitalRules:
-        Array.isArray(parsed.digitalRules) && parsed.digitalRules.length > 0
-          ? parsed.digitalRules
-          : DEFAULT_DIGITAL_RULES,
-    };
-  } catch {
-    return { ...DEFAULT_PROFILE };
-  }
-}
-
-export function saveLocalProfile(profile) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-  } catch {
-    return;
-  }
-}
-
-export async function fetchCloudProfile(uid) {
-  if (!isFirebaseConfigured || !db || !uid) return null;
-  const ref = doc(db, 'profiles', uid);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return null;
-  const data = snap.data();
+function normalizeProfile(raw) {
+  const data = raw && typeof raw === 'object' ? raw : {};
   return {
-    ...DEFAULT_PROFILE,
+    ...EMPTY_PROFILE,
     ...data,
     sampleAnswers:
       data.sampleAnswers && typeof data.sampleAnswers === 'object'
@@ -71,15 +36,37 @@ export async function fetchCloudProfile(uid) {
     digitalRules:
       Array.isArray(data.digitalRules) && data.digitalRules.length > 0
         ? data.digitalRules
-        : DEFAULT_DIGITAL_RULES,
+        : DEFAULT_RULES,
   };
 }
 
-export async function persistCloudProfile(uid, profile, userMeta = {}) {
-  if (!isFirebaseConfigured || !db || !uid) return;
-  const ref = doc(db, 'profiles', uid);
+export function loadLocal() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? normalizeProfile(JSON.parse(raw)) : { ...EMPTY_PROFILE };
+  } catch {
+    return { ...EMPTY_PROFILE };
+  }
+}
+
+export function saveLocal(profile) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    return;
+  }
+}
+
+export async function getCloud(uid) {
+  if (!isFirebaseReady || !db || !uid) return null;
+  const snap = await getDoc(doc(db, 'profiles', uid));
+  return snap.exists() ? normalizeProfile(snap.data()) : null;
+}
+
+export async function saveCloud(uid, profile, meta = {}) {
+  if (!isFirebaseReady || !db || !uid) return;
   await setDoc(
-    ref,
+    doc(db, 'profiles', uid),
     {
       threatScore: Number(profile.threatScore || 0),
       sampleAnswers: profile.sampleAnswers || {},
@@ -90,12 +77,10 @@ export async function persistCloudProfile(uid, profile, userMeta = {}) {
       pledgeSigned: Boolean(profile.pledgeSigned),
       pledgeName: profile.pledgeName || '',
       pledgeDate: profile.pledgeDate || '',
-      digitalRules: Array.isArray(profile.digitalRules)
-        ? profile.digitalRules
-        : DEFAULT_DIGITAL_RULES,
+      digitalRules: Array.isArray(profile.digitalRules) ? profile.digitalRules : DEFAULT_RULES,
       resilienceScore: Number(profile.resilienceScore || 44),
-      displayName: userMeta.displayName || '',
-      email: userMeta.email || '',
+      displayName: meta.displayName || '',
+      email: meta.email || '',
       updatedAt: serverTimestamp(),
     },
     { merge: true }

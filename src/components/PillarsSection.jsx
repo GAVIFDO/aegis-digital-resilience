@@ -261,7 +261,7 @@ export default function PillarsSection({ pillarScores, onJumpToLab }) {
   ];
 
   return (
-    <section className="relative z-10 py-14 sm:py-20 overflow-x-clip">
+    <section className="relative z-10 py-10 sm:py-16 overflow-x-clip">
       <div className="relative border-y border-[#232328]/80 bg-[#0A0A0B]/70 backdrop-blur-sm py-7 sm:py-9 space-y-4 sm:space-y-5 overflow-hidden">
         <div
           className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-36 z-10"
@@ -280,8 +280,8 @@ export default function PillarsSection({ pillarScores, onJumpToLab }) {
         <MarqueeTrack baseVelocity={2.4} outlined />
       </div>
 
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-20 sm:pt-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-14">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
           <div>
             <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
               Core Architecture

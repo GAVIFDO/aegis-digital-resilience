@@ -8,9 +8,9 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase.js';
+import { auth, googleProvider, isFirebaseReady } from '../lib/firebase.js';
 
-function mapAuthError(err) {
+function authErrMsg(err) {
   const code = err?.code || '';
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
     return 'Incorrect email or password. Try again or reset your password.';
@@ -28,7 +28,7 @@ function mapAuthError(err) {
     return 'Google sign-in popup was closed before completing.';
   }
   if (code === 'auth/unauthorized-domain') {
-    return 'This domain is not yet listed under Firebase Authorized Domains.';
+    return 'This domain is not listed under Firebase Authorized Domains.';
   }
   if (code === 'auth/too-many-requests') {
     return 'Too many attempts. Wait a moment and try again.';
@@ -41,21 +41,20 @@ function mapAuthError(err) {
 
 export default function useAuth() {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [loading, setLoading] = useState(isFirebaseReady);
   const [busy, setBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authMessage, setAuthMessage] = useState('');
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) {
+    if (!isFirebaseReady || !auth) {
       setLoading(false);
       return undefined;
     }
-    const unsub = onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser || null);
+    return onAuthStateChanged(auth, (next) => {
+      setUser(next || null);
       setLoading(false);
     });
-    return () => unsub();
   }, []);
 
   const clearFeedback = useCallback(() => {
@@ -63,11 +62,9 @@ export default function useAuth() {
     setAuthMessage('');
   }, []);
 
-  const requireConfig = useCallback(() => {
-    if (!isFirebaseConfigured || !auth) {
-      setAuthError(
-        'Firebase keys are not configured yet. Add VITE_FIREBASE_* values in your .env file.'
-      );
+  const ensureReady = useCallback(() => {
+    if (!isFirebaseReady || !auth) {
+      setAuthError('Add VITE_FIREBASE_* values in your .env file to enable Firebase Auth.');
       return false;
     }
     return true;
@@ -76,67 +73,67 @@ export default function useAuth() {
   const signUpEmail = useCallback(
     async (email, password, displayName) => {
       clearFeedback();
-      if (!requireConfig()) return null;
+      if (!ensureReady()) return null;
       setBusy(true);
       try {
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-        const cleanName = displayName?.trim();
-        if (cleanName) {
-          await updateProfile(cred.user, { displayName: cleanName });
+        const name = displayName?.trim();
+        if (name) {
+          await updateProfile(cred.user, { displayName: name });
           await cred.user.reload();
           setUser(auth.currentUser);
         }
-        setAuthMessage('Account created. Cloud sync is now active.');
+        setAuthMessage('Account created. Cloud sync is active.');
         return auth.currentUser || cred.user;
       } catch (err) {
-        setAuthError(mapAuthError(err));
+        setAuthError(authErrMsg(err));
         return null;
       } finally {
         setBusy(false);
       }
     },
-    [clearFeedback, requireConfig]
+    [clearFeedback, ensureReady]
   );
 
   const signInEmail = useCallback(
     async (email, password) => {
       clearFeedback();
-      if (!requireConfig()) return null;
+      if (!ensureReady()) return null;
       setBusy(true);
       try {
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
         setAuthMessage('Signed in. Syncing your resilience profile.');
         return cred.user;
       } catch (err) {
-        setAuthError(mapAuthError(err));
+        setAuthError(authErrMsg(err));
         return null;
       } finally {
         setBusy(false);
       }
     },
-    [clearFeedback, requireConfig]
+    [clearFeedback, ensureReady]
   );
 
   const signInGoogle = useCallback(async () => {
     clearFeedback();
-    if (!requireConfig()) return null;
+    if (!ensureReady()) return null;
     setBusy(true);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       setAuthMessage('Signed in with Google. Cloud sync active.');
       return cred.user;
     } catch (err) {
-      setAuthError(mapAuthError(err));
+      setAuthError(authErrMsg(err));
       return null;
     } finally {
       setBusy(false);
     }
-  }, [clearFeedback, requireConfig]);
+  }, [clearFeedback, ensureReady]);
 
   const resetPassword = useCallback(
     async (email) => {
       clearFeedback();
-      if (!requireConfig()) return false;
+      if (!ensureReady()) return false;
       const clean = email.trim();
       if (!clean) {
         setAuthError('Enter your account email first.');
@@ -145,27 +142,27 @@ export default function useAuth() {
       setBusy(true);
       try {
         await sendPasswordResetEmail(auth, clean);
-        setAuthMessage(`Password reset email sent to ${clean}. Check your inbox.`);
+        setAuthMessage(`Password reset email sent to ${clean}.`);
         return true;
       } catch (err) {
-        setAuthError(mapAuthError(err));
+        setAuthError(authErrMsg(err));
         return false;
       } finally {
         setBusy(false);
       }
     },
-    [clearFeedback, requireConfig]
+    [clearFeedback, ensureReady]
   );
 
   const logOut = useCallback(async () => {
     clearFeedback();
-    if (!isFirebaseConfigured || !auth) return;
+    if (!isFirebaseReady || !auth) return;
     setBusy(true);
     try {
       await signOut(auth);
       setAuthMessage('Signed out safely.');
     } catch (err) {
-      setAuthError(mapAuthError(err));
+      setAuthError(authErrMsg(err));
     } finally {
       setBusy(false);
     }
@@ -177,7 +174,7 @@ export default function useAuth() {
     busy,
     authError,
     authMessage,
-    isConfigured: isFirebaseConfigured,
+    isConfigured: isFirebaseReady,
     clearFeedback,
     signUpEmail,
     signInEmail,

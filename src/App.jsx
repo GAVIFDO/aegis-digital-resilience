@@ -13,13 +13,13 @@ import CommunitySection from './components/CommunitySection.jsx';
 import Footer from './components/Footer.jsx';
 import AuthModal from './components/AuthModal.jsx';
 import useAuth from './hooks/useAuth.js';
-import { isFirebaseConfigured } from './lib/firebase.js';
+import { isFirebaseReady } from './lib/firebase.js';
 import {
-  DEFAULT_DIGITAL_RULES,
-  fetchCloudProfile,
-  loadLocalProfile,
-  persistCloudProfile,
-  saveLocalProfile,
+  DEFAULT_RULES,
+  getCloud,
+  loadLocal,
+  saveCloud,
+  saveLocal,
 } from './lib/profileStore.js';
 
 const BASE_RESILIENCE_SCORE = 44;
@@ -29,19 +29,19 @@ export default function App() {
   const authState = useAuth();
   const { user, loading: authLoading } = authState;
 
-  const [initialProfile] = useState(() => loadLocalProfile());
+  const [initial] = useState(() => loadLocal());
   const [activeSection, setActiveSection] = useState('overview');
-  const [threatScore, setThreatScore] = useState(initialProfile.threatScore || 0);
-  const [sampleAnswers, setSampleAnswers] = useState(initialProfile.sampleAnswers || {});
-  const [urlInspected, setUrlInspected] = useState(Boolean(initialProfile.urlInspected));
-  const [chosenActionId, setChosenActionId] = useState(initialProfile.chosenActionId || null);
-  const [defenseScore, setDefenseScore] = useState(initialProfile.defenseScore || 0);
-  const [completedDays, setCompletedDays] = useState(initialProfile.completedDays || []);
-  const [pledgeSigned, setPledgeSigned] = useState(Boolean(initialProfile.pledgeSigned));
-  const [pledgeName, setPledgeName] = useState(initialProfile.pledgeName || '');
-  const [pledgeDate, setPledgeDate] = useState(initialProfile.pledgeDate || '');
+  const [threatScore, setThreatScore] = useState(initial.threatScore || 0);
+  const [sampleAnswers, setSampleAnswers] = useState(initial.sampleAnswers || {});
+  const [urlInspected, setUrlInspected] = useState(Boolean(initial.urlInspected));
+  const [chosenActionId, setChosenActionId] = useState(initial.chosenActionId || null);
+  const [defenseScore, setDefenseScore] = useState(initial.defenseScore || 0);
+  const [completedDays, setCompletedDays] = useState(initial.completedDays || []);
+  const [pledgeSigned, setPledgeSigned] = useState(Boolean(initial.pledgeSigned));
+  const [pledgeName, setPledgeName] = useState(initial.pledgeName || '');
+  const [pledgeDate, setPledgeDate] = useState(initial.pledgeDate || '');
   const [digitalRules, setDigitalRules] = useState(
-    initialProfile.digitalRules?.length ? initialProfile.digitalRules : DEFAULT_DIGITAL_RULES
+    initial.digitalRules?.length ? initial.digitalRules : DEFAULT_RULES
   );
 
   const [authOpen, setAuthOpen] = useState(false);
@@ -96,9 +96,9 @@ export default function App() {
     ]
   );
 
-  const notify = useCallback((message) => {
+  const notify = useCallback((msg) => {
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    setToast(message);
+    setToast(msg);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
 
@@ -110,12 +110,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    saveLocalProfile(currentProfile);
+    saveLocal(currentProfile);
   }, [currentProfile]);
 
   useEffect(() => {
     if (authLoading) return undefined;
-    if (!user || !isFirebaseConfigured) {
+    if (!user || !isFirebaseReady) {
       cloudReadyRef.current = false;
       setSyncStatus('Saved locally');
       return undefined;
@@ -124,7 +124,7 @@ export default function App() {
     let cancelled = false;
     setSyncStatus('Syncing cloud...');
 
-    fetchCloudProfile(user.uid)
+    getCloud(user.uid)
       .then((cloud) => {
         if (cancelled) return;
         if (cloud) {
@@ -138,11 +138,11 @@ export default function App() {
           setPledgeName(cloud.pledgeName || user.displayName || '');
           setPledgeDate(cloud.pledgeDate || '');
           setDigitalRules(
-            cloud.digitalRules?.length ? cloud.digitalRules : DEFAULT_DIGITAL_RULES
+            cloud.digitalRules?.length ? cloud.digitalRules : DEFAULT_RULES
           );
           setSyncStatus('Cloud synced');
         } else {
-          persistCloudProfile(
+          saveCloud(
             user.uid,
             {
               ...currentProfile,
@@ -175,11 +175,11 @@ export default function App() {
   }, [user, authLoading]);
 
   useEffect(() => {
-    if (!user || !isFirebaseConfigured || !cloudReadyRef.current) return undefined;
+    if (!user || !isFirebaseReady || !cloudReadyRef.current) return undefined;
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     setSyncStatus('Saving...');
     saveTimerRef.current = window.setTimeout(() => {
-      persistCloudProfile(user.uid, currentProfile, {
+      saveCloud(user.uid, currentProfile, {
         displayName: user.displayName || '',
         email: user.email || '',
       })
@@ -285,7 +285,7 @@ export default function App() {
     [notify]
   );
 
-  const handleSavePledge = useCallback(() => {
+  const handleSave = useCallback(() => {
     const today = new Date().toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -390,7 +390,7 @@ export default function App() {
           pledgeName={pledgeName}
           pledgeDate={pledgeDate}
           digitalRules={digitalRules}
-          onSavePledge={handleSavePledge}
+          onSavePledge={handleSave}
           onUpdateRules={setDigitalRules}
           onChangePledgeName={setPledgeName}
           user={user}

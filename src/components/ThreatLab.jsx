@@ -363,9 +363,9 @@ export default function ThreatLab({
   return (
     <section
       id="threat-lab"
-      className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-14 sm:py-24"
+      className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-12 sm:py-16"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-14">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
             Threat Lab · Sticky Card Deck
@@ -482,14 +482,14 @@ export default function ThreatLab({
 
                   {xrayOn && activeSample.segments.some((s) => s.flag) && (
                     <div className="rounded-xl bg-[#141416]/90 border border-[#FF4D00]/25 p-3.5 space-y-1.5">
-                      <div className="font-mono text-[9.5px] tracking-[0.2em] text-[#FF7A3D] uppercase inline-flex items-center gap-1.5">
+                      <div className="font-mono text-[10px] tracking-[0.2em] text-[#FF7A3D] uppercase inline-flex items-center gap-1.5">
                         <Eye className="w-3 h-3" />
                         Highlighted Signals
                       </div>
                       {activeSample.segments
                         .filter((s) => s.flag)
                         .map((s, i) => (
-                          <div key={i} className="text-[12px] text-[#8A8A93] flex items-start gap-2">
+                          <div key={i} className="text-[12px] text-[#9A9AA3] flex items-start gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] mt-1.5 shrink-0" />
                             <span>{s.flag}</span>
                           </div>
@@ -647,7 +647,7 @@ export default function ThreatLab({
                           : 'bg-[#0A0A0B] border-[#232328]'
                       }`}
                     >
-                      <div className="font-mono text-[9.5px] tracking-[0.2em] text-[#8A8A93] uppercase">
+                      <div className="font-mono text-[10px] tracking-[0.2em] text-[#9A9AA3] uppercase">
                         Protocol
                       </div>
                       <div
@@ -669,7 +669,7 @@ export default function ThreatLab({
                           : 'bg-[#0A0A0B] border-[#232328]'
                       }`}
                     >
-                      <div className="font-mono text-[9.5px] tracking-[0.2em] text-[#8A8A93] uppercase">
+                      <div className="font-mono text-[10px] tracking-[0.2em] text-[#9A9AA3] uppercase">
                         Subdomain
                       </div>
                       <div className="font-mono text-[14px] font-semibold text-[#F4F4F5] mt-1.5 break-all">
@@ -681,7 +681,7 @@ export default function ThreatLab({
                     </div>
 
                     <div className="rounded-2xl bg-[#FF4D00]/12 border border-[#FF4D00]/55 p-4">
-                      <div className="font-mono text-[9.5px] tracking-[0.2em] text-[#FF7A3D] uppercase">
+                      <div className="font-mono text-[10px] tracking-[0.2em] text-[#FF7A3D] uppercase">
                         True Root Domain
                       </div>
                       <div className="font-mono text-[15px] font-bold text-[#F4F4F5] mt-1.5 break-all">
@@ -693,7 +693,7 @@ export default function ThreatLab({
                     </div>
 
                     <div className="rounded-2xl bg-[#0A0A0B] border border-[#232328] p-4">
-                      <div className="font-mono text-[9.5px] tracking-[0.2em] text-[#8A8A93] uppercase">
+                      <div className="font-mono text-[10px] tracking-[0.2em] text-[#9A9AA3] uppercase">
                         Path &amp; Parameters
                       </div>
                       <div className="font-mono text-[12px] text-[#F4F4F5] mt-1.5 break-words leading-snug">
@@ -867,7 +867,7 @@ export default function ThreatLab({
                         ['Safety', activeChatChoice.metrics.safety],
                       ].map(([label, val]) => (
                         <div key={label} className="rounded-xl bg-[#141416] border border-[#232328] p-2.5">
-                          <div className="font-mono text-[9px] tracking-[0.16em] text-[#8A8A93] uppercase">
+                          <div className="font-mono text-[10px] tracking-[0.14em] text-[#9A9AA3] uppercase">
                             {label}
                           </div>
                           <div className="font-mono text-lg font-semibold text-[#FF7A3D] tabular-nums">

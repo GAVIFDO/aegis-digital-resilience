@@ -140,7 +140,7 @@ export default function AuthModal({
               <div className="flex items-center gap-3">
                 <ShieldMark className="w-9 h-9" />
                 <div>
-                  <div className="font-mono text-[9.5px] tracking-[0.22em] text-[#FF4D00] uppercase">
+                  <div className="font-mono text-[10px] tracking-[0.2em] text-[#FF4D00] uppercase">
                     AEGIS Cloud Auth
                   </div>
                   <h3 className="font-display font-bold text-xl text-[#F4F4F5]">
@@ -296,7 +296,7 @@ export default function AuthModal({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Sentinel"
-                        className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none px-4 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/60"
+                        className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none px-4 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/75"
                       />
                     </div>
                   )}
@@ -311,7 +311,7 @@ export default function AuthModal({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@domain.com"
-                      className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none px-4 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/60"
+                      className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none px-4 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/75"
                     />
                   </div>
 
@@ -339,7 +339,7 @@ export default function AuthModal({
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Minimum 6 characters"
-                          className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none pl-4 pr-11 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/60"
+                          className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none pl-4 pr-11 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/75"
                         />
                         <button
                           type="button"

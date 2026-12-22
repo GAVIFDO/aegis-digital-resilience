@@ -31,12 +31,12 @@ import {
   serverTimestamp,
   updateDoc,
 } from 'firebase/firestore';
-import { CREATOR_EMAIL, db, isFirebaseConfigured } from '../lib/firebase.js';
+import { CREATOR_EMAIL, db, isFirebaseReady } from '../lib/firebase.js';
 
 const TIP_CATEGORIES = ['All', 'Scams', 'Passwords', 'Kindness', 'Detox'];
 const POST_CATEGORIES = ['Scams', 'Passwords', 'Kindness', 'Detox'];
 
-function formatRelativeTime(ts) {
+function fmtRelTime(ts) {
   if (!ts) return 'Just now';
   const date = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
   const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
@@ -69,7 +69,7 @@ function PrismSeam() {
       ref={seamRef}
       onPointerMove={handleMove}
       onPointerLeave={() => rawPct.set(50)}
-      className="no-print relative z-10 w-full py-10 sm:py-12 overflow-hidden select-none"
+      className="no-print relative z-10 w-full py-7 sm:py-9 overflow-hidden select-none"
       aria-hidden="true"
     >
       <div className="relative w-full h-14 flex items-center justify-center">
@@ -143,7 +143,7 @@ export default function CommunitySection({
 }) {
   const [newRule, setNewRule] = useState('');
   const [tips, setTips] = useState([]);
-  const [tipsLoading, setTipsLoading] = useState(isFirebaseConfigured);
+  const [tipsLoading, setTipsLoading] = useState(isFirebaseReady);
   const [tipsError, setTipsError] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
@@ -152,7 +152,7 @@ export default function CommunitySection({
   const [posting, setPosting] = useState(false);
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !db) {
+    if (!isFirebaseReady || !db) {
       setTipsLoading(false);
       return undefined;
     }
@@ -162,8 +162,8 @@ export default function CommunitySection({
     const tipsQuery = query(collection(db, 'tips'), orderBy('createdAt', 'desc'));
     const unsub = onSnapshot(
       tipsQuery,
-      (snapshot) => {
-        const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      (snap) => {
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         setTips(items);
         setTipsLoading(false);
       },
@@ -210,7 +210,7 @@ export default function CommunitySection({
       onOpenAuth();
       return;
     }
-    if (!isFirebaseConfigured || !db) {
+    if (!isFirebaseReady || !db) {
       onNotify('Add VITE_FIREBASE_* keys in .env to publish live tips');
       return;
     }
@@ -245,7 +245,7 @@ export default function CommunitySection({
       onOpenAuth();
       return;
     }
-    if (!isFirebaseConfigured || !db) return;
+    if (!isFirebaseReady || !db) return;
     const ref = doc(db, 'tips', tip.id);
     const already = Array.isArray(tip.upvotedBy) && tip.upvotedBy.includes(user.uid);
     try {
@@ -284,7 +284,7 @@ export default function CommunitySection({
 
       <section
         id="community"
-        className="no-print relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 pb-20 sm:pb-24 space-y-14 sm:space-y-16"
+        className="no-print relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 pb-16 sm:pb-20 space-y-12 sm:space-y-14"
       >
         <div className="mx-auto max-w-3xl">
           {!user && (
@@ -334,7 +334,7 @@ export default function CommunitySection({
               </div>
 
               <div className="max-w-md mx-auto">
-                <label className="block font-mono text-[9.5px] tracking-[0.2em] text-[#8A8A93] uppercase mb-1.5 text-left">
+                <label className="block font-mono text-[10px] tracking-[0.2em] text-[#9A9AA3] uppercase mb-1.5 text-left">
                   Certificate Name
                 </label>
                 <input
@@ -342,7 +342,7 @@ export default function CommunitySection({
                   value={pledgeName}
                   onChange={(e) => onChangePledgeName(e.target.value)}
                   placeholder={user?.displayName || 'Enter your name for the certificate'}
-                  className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none px-4 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/60 text-center"
+                  className="w-full rounded-xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none px-4 py-2.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/75 text-center"
                 />
               </div>
 
@@ -513,7 +513,7 @@ export default function CommunitySection({
                   ? 'Share a short safety tip or anonymized scam warning (never include real passwords or personal phone numbers)...'
                   : 'Sign in to post a safety tip or anonymized scam warning to the live board...'
               }
-              className="w-full rounded-xl bg-[#141416] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none p-3.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/60 resize-none"
+              className="w-full rounded-xl bg-[#141416] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none p-3.5 text-[14px] text-[#F4F4F5] placeholder:text-[#8A8A93]/75 resize-none"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -533,7 +533,7 @@ export default function CommunitySection({
             </div>
           </form>
 
-          {!isFirebaseConfigured ? (
+          {!isFirebaseReady ? (
             <div className="rounded-2xl bg-[#0A0A0B]/80 border border-dashed border-[#232328] p-8 text-center space-y-2">
               <Flame className="w-6 h-6 text-[#FF4D00] mx-auto" />
               <div className="font-display font-semibold text-[#F4F4F5]">
@@ -591,7 +591,7 @@ export default function CommunitySection({
                               </span>
                             )}
                             <span className="font-mono text-[10px] text-[#8A8A93]">
-                              · {formatRelativeTime(tip.createdAt)}
+                              · {fmtRelTime(tip.createdAt)}
                             </span>
                           </div>
                           <span className="px-2.5 py-0.5 rounded-full font-mono text-[9.5px] uppercase tracking-[0.14em] bg-[#141416] border border-[#232328] text-[#FF7A3D] shrink-0">

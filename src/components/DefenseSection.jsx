@@ -48,27 +48,26 @@ const WORD_POOL = [
 
 const SYMBOLS = ['!', '#', '$', '%', '&', '*', '+', '?'];
 
-function formatCrackTime(entropyBits) {
-  if (entropyBits <= 0) return '—';
-  const guesses = Math.pow(2, entropyBits);
-  const seconds = guesses / 1e10;
-  if (seconds < 1) return 'Instant';
-  if (seconds < 60) return `${Math.round(seconds)} seconds`;
-  const minutes = seconds / 60;
-  if (minutes < 60) return `${Math.round(minutes)} minutes`;
-  const hours = minutes / 60;
-  if (hours < 24) return `${Math.round(hours)} hours`;
-  const days = hours / 24;
+function fmtCrackTime(bits) {
+  if (bits <= 0) return '—';
+  const secs = Math.pow(2, bits) / 1e10;
+  if (secs < 1) return 'Instant';
+  if (secs < 60) return `${Math.round(secs)} seconds`;
+  const mins = secs / 60;
+  if (mins < 60) return `${Math.round(mins)} minutes`;
+  const hrs = mins / 60;
+  if (hrs < 24) return `${Math.round(hrs)} hours`;
+  const days = hrs / 24;
   if (days < 365) return `${Math.round(days)} days`;
-  const years = days / 365.25;
-  if (years < 100) return `${Math.round(years)} years`;
-  if (years < 1000) return `${Math.round(years / 10) * 10} years`;
-  if (years < 1e6) return `${Math.round(years / 1000)}k years`;
-  if (years < 1e9) return `${Math.round(years / 1e6)}M years`;
+  const yrs = days / 365.25;
+  if (yrs < 100) return `${Math.round(yrs)} years`;
+  if (yrs < 1000) return `${Math.round(yrs / 10) * 10} years`;
+  if (yrs < 1e6) return `${Math.round(yrs / 1000)}k years`;
+  if (yrs < 1e9) return `${Math.round(yrs / 1e6)}M years`;
   return 'Millennia+';
 }
 
-function analyzePassword(pw) {
+function calcEntropy(pw) {
   const length = pw.length;
   const hasLower = /[a-z]/.test(pw);
   const hasUpper = /[A-Z]/.test(pw);
@@ -126,7 +125,7 @@ function analyzePassword(pw) {
     pool,
     entropy,
     tier,
-    crackTime: formatCrackTime(entropy),
+    crackTime: fmtCrackTime(entropy),
     scoreAward,
     gaugePct,
     warnings,
@@ -184,7 +183,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
   );
   const [copiedPhrase, setCopiedPhrase] = useState(false);
 
-  const stats = useMemo(() => analyzePassword(password), [password]);
+  const stats = useMemo(() => calcEntropy(password), [password]);
 
   useEffect(() => {
     if (stats.scoreAward > defenseScore) {
@@ -192,8 +191,8 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
     }
   }, [stats.scoreAward, defenseScore, onDefenseUpdate]);
 
-  const regeneratePhrase = (overrides = {}) => {
-    const config = {
+  const regenPhrase = (overrides = {}) => {
+    const cfg = {
       wordCount,
       separator,
       capitalize,
@@ -201,7 +200,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
       includeSymbol,
       ...overrides,
     };
-    setPassphrase(buildPassphrase(config));
+    setPassphrase(buildPassphrase(cfg));
   };
 
   const copyText = async (value, setter) => {
@@ -223,9 +222,9 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
   return (
     <section
       id="defense"
-      className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-14 sm:py-20"
+      className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-12 sm:py-16"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
             Account Defense · Password Entropy Studio
@@ -289,7 +288,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                 autoComplete="off"
                 spellCheck="false"
                 placeholder="Type or apply a passphrase to compute real-time entropy..."
-                className="w-full rounded-2xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none py-4 pl-4 pr-24 font-mono text-[15px] text-[#F4F4F5] placeholder:text-[#8A8A93]/60 placeholder:font-sans"
+                className="w-full rounded-2xl bg-[#0A0A0B] border border-[#232328] focus:border-[#FF4D00]/65 focus:outline-none py-4 pl-4 pr-24 font-mono text-[15px] text-[#F4F4F5] placeholder:text-[#8A8A93]/75 placeholder:font-sans"
               />
               <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 <button
@@ -339,7 +338,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                 <div className="rounded-xl bg-[#141416] border border-[#232328] p-3">
-                  <div className="font-mono text-[9px] tracking-[0.18em] text-[#8A8A93] uppercase">
+                  <div className="font-mono text-[10px] tracking-[0.18em] text-[#9A9AA3] uppercase">
                     Length
                   </div>
                   <div className="font-mono text-xl font-semibold text-[#F4F4F5] tabular-nums mt-0.5">
@@ -347,7 +346,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#141416] border border-[#232328] p-3">
-                  <div className="font-mono text-[9px] tracking-[0.18em] text-[#8A8A93] uppercase">
+                  <div className="font-mono text-[10px] tracking-[0.18em] text-[#9A9AA3] uppercase">
                     Char Pool
                   </div>
                   <div className="font-mono text-xl font-semibold text-[#F4F4F5] tabular-nums mt-0.5">
@@ -355,7 +354,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#141416] border border-[#232328] p-3">
-                  <div className="font-mono text-[9px] tracking-[0.18em] text-[#8A8A93] uppercase">
+                  <div className="font-mono text-[10px] tracking-[0.18em] text-[#9A9AA3] uppercase">
                     Entropy
                   </div>
                   <div className="font-mono text-xl font-semibold text-[#FF7A3D] tabular-nums mt-0.5">
@@ -363,7 +362,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#141416] border border-[#232328] p-3">
-                  <div className="font-mono text-[9px] tracking-[0.18em] text-[#8A8A93] uppercase">
+                  <div className="font-mono text-[10px] tracking-[0.18em] text-[#9A9AA3] uppercase">
                     Crack Time
                   </div>
                   <div className="font-mono text-[14px] font-semibold text-[#F4F4F5] mt-1.5 truncate">
@@ -453,7 +452,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
               <div className="flex items-center gap-2 pt-2 border-t border-[#232328]">
                 <button
                   type="button"
-                  onClick={() => regeneratePhrase()}
+                  onClick={() => regenPhrase()}
                   className="flex-1 py-2 px-3 rounded-xl bg-[#FF4D00] hover:bg-[#FF6320] text-[#0A0A0B] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -487,7 +486,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                       type="button"
                       onClick={() => {
                         setWordCount(n);
-                        regeneratePhrase({ wordCount: n });
+                        regenPhrase({ wordCount: n });
                       }}
                       className={`py-2 rounded-xl font-mono text-[12px] border transition-colors ${
                         wordCount === n
@@ -517,7 +516,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                       type="button"
                       onClick={() => {
                         setSeparator(sep);
-                        regeneratePhrase({ separator: sep });
+                        regenPhrase({ separator: sep });
                       }}
                       className={`py-2 rounded-xl font-mono text-[11px] border transition-colors ${
                         separator === sep
@@ -539,7 +538,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                     () => {
                       const next = !capitalize;
                       setCapitalize(next);
-                      regeneratePhrase({ capitalize: next });
+                      regenPhrase({ capitalize: next });
                     },
                   ],
                   [
@@ -548,7 +547,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                     () => {
                       const next = !includeNumber;
                       setIncludeNumber(next);
-                      regeneratePhrase({ includeNumber: next });
+                      regenPhrase({ includeNumber: next });
                     },
                   ],
                   [
@@ -557,7 +556,7 @@ export default function DefenseSection({ defenseScore, onDefenseUpdate }) {
                     () => {
                       const next = !includeSymbol;
                       setIncludeSymbol(next);
-                      regeneratePhrase({ includeSymbol: next });
+                      regenPhrase({ includeSymbol: next });
                     },
                   ],
                 ].map(([label, active, toggle]) => (

@@ -25,7 +25,7 @@ const TIMER_MODES = [
   { id: 'focus', label: '20m Screen Block', seconds: 1200, hint: 'Work intently; pause for eyes when it ends.' },
 ];
 
-function formatTimer(total) {
+function fmtTime(total) {
   const mins = Math.floor(total / 60);
   const secs = total % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
@@ -78,9 +78,9 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
   return (
     <section
       id="wellbeing"
-      className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-14 sm:py-20"
+      className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 sm:px-8 py-12 sm:py-16"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
           <div className="font-mono text-[11px] tracking-[0.24em] text-[#FF4D00] uppercase mb-3">
             Wellbeing · Screen Balance &amp; Detox
@@ -157,7 +157,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
 
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-2xl bg-[#0A0A0B] border border-[#232328] p-4">
-                <div className="font-mono text-[9.5px] tracking-[0.18em] text-[#8A8A93] uppercase">
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#9A9AA3] uppercase">
                   Daily
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#F4F4F5] tabular-nums mt-1">
@@ -166,7 +166,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
                 </div>
               </div>
               <div className="rounded-2xl bg-[#0A0A0B] border border-[#232328] p-4">
-                <div className="font-mono text-[9.5px] tracking-[0.18em] text-[#8A8A93] uppercase">
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#9A9AA3] uppercase">
                   Weekly
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#F4F4F5] tabular-nums mt-1">
@@ -175,7 +175,7 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
                 </div>
               </div>
               <div className="rounded-2xl bg-[#FF4D00]/12 border border-[#FF4D00]/50 p-4">
-                <div className="font-mono text-[9.5px] tracking-[0.18em] text-[#FF7A3D] uppercase">
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[#FF7A3D] uppercase">
                   Yearly
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#FF7A3D] tabular-nums mt-1">
@@ -273,9 +273,9 @@ export default function WellbeingSection({ completedDays, onToggleDay, wellbeing
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="font-mono text-3xl font-semibold text-[#F4F4F5] tabular-nums">
-                  {formatTimer(secondsLeft)}
+                  {fmtTime(secondsLeft)}
                 </span>
-                <span className="font-mono text-[9.5px] tracking-[0.2em] text-[#FF7A3D] uppercase mt-1">
+                <span className="font-mono text-[10px] tracking-[0.18em] text-[#FF7A3D] uppercase mt-1">
                   {doneCycle ? 'Rest Complete' : running ? 'Running' : 'Standby'}
                 </span>
               </div>
