@@ -1,0 +1,403 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import { ArrowUpRight, CheckCircle2, KeyRound, ShieldAlert, SunMedium } from 'lucide-react';
+
+const RING_RADIUS = 138;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const TICK_COUNT = 48;
+
+function getTier(score) {
+  if (score >= 90) return 'AEGIS GRADE';
+  if (score >= 75) return 'FORTIFIED';
+  if (score >= 55) return 'HARDENED';
+  return 'CALIBRATING';
+}
+
+export default function Hero({ score, completedLabs, onJumpToLab }) {
+  const stageRef = useRef(null);
+  const [displayScore, setDisplayScore] = useState(score);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 200, damping: 24, mass: 0.5 });
+  const smoothY = useSpring(mouseY, { stiffness: 200, damping: 24, mass: 0.5 });
+
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
+  const innerX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const innerY = useTransform(smoothY, [-0.5, 0.5], [-10, 10]);
+  const glintX = useTransform(smoothX, [-0.5, 0.5], [18, 82]);
+  const glintY = useTransform(smoothY, [-0.5, 0.5], [16, 84]);
+  const radialGlint = useMotionTemplate`radial-gradient(280px circle at ${glintX}% ${glintY}%, rgba(255, 77, 0, 0.24), transparent 65%)`;
+
+  const scoreValue = useMotionValue(score);
+  const smoothScore = useSpring(scoreValue, { stiffness: 90, damping: 20, mass: 0.8 });
+  const dashOffset = useTransform(
+    smoothScore,
+    [0, 100],
+    [RING_CIRCUMFERENCE, 0]
+  );
+  const orbAngle = useTransform(smoothScore, [0, 100], [-90, 270]);
+  const orbX = useTransform(orbAngle, (deg) => 180 + Math.cos((deg * Math.PI) / 180) * RING_RADIUS);
+  const orbY = useTransform(orbAngle, (deg) => 180 + Math.sin((deg * Math.PI) / 180) * RING_RADIUS);
+
+  useEffect(() => {
+    scoreValue.set(score);
+  }, [score, scoreValue]);
+
+  useEffect(() => {
+    return smoothScore.on('change', (latest) => {
+      setDisplayScore(Math.round(Math.max(0, Math.min(100, latest))));
+    });
+  }, [smoothScore]);
+
+  const ticks = useMemo(
+    () =>
+      Array.from({ length: TICK_COUNT }, (_, idx) => {
+        const angle = (idx / TICK_COUNT) * Math.PI * 2 - Math.PI / 2;
+        const isMajor = idx % 6 === 0;
+        const innerR = isMajor ? 153 : 158;
+        const outerR = isMajor ? 166 : 163;
+        return {
+          idx,
+          threshold: (idx / TICK_COUNT) * 100,
+          isMajor,
+          x1: 180 + Math.cos(angle) * innerR,
+          y1: 180 + Math.sin(angle) * innerR,
+          x2: 180 + Math.cos(angle) * outerR,
+          y2: 180 + Math.sin(angle) * outerR,
+        };
+      }),
+    []
+  );
+
+  const handlePointerMove = (event) => {
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx);
+    mouseY.set(ny);
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  const quickControls = [
+    {
+      id: 'threat-lab',
+      label: 'Scam Check',
+      meta: completedLabs.scam ? 'VERIFIED' : '+18 PTS',
+      icon: ShieldAlert,
+      done: completedLabs.scam,
+    },
+    {
+      id: 'defense',
+      label: 'Password Lab',
+      meta: completedLabs.password ? 'HARDENED' : '+18 PTS',
+      icon: KeyRound,
+      done: completedLabs.password,
+    },
+    {
+      id: 'wellbeing',
+      label: 'Digital Detox',
+      meta: completedLabs.detox ? 'BALANCED' : '+10 PTS',
+      icon: SunMedium,
+      done: completedLabs.detox,
+    },
+  ];
+
+  const tierLabel = getTier(displayScore);
+
+  return (
+    <section
+      id="overview"
+      className="relative z-10 pt-24 pb-10 sm:pt-[94px] sm:pb-12 px-5 sm:px-8 overflow-x-clip"
+    >
+      <div className="mx-auto max-w-5xl flex flex-col items-center text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#141416]/90 border border-[#232328] backdrop-blur-md mb-4 sm:mb-5"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF4D00] opacity-75" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF4D00]" />
+          </span>
+          <span className="font-mono text-[10.5px] tracking-[0.22em] text-[#8A8A93] uppercase">
+            AEGIS · Digital Resilience Lab
+          </span>
+        </motion.div>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+          className="font-display font-bold tracking-[-0.035em] text-[#F4F4F5] text-4xl sm:text-[54px] lg:text-[62px] leading-[1.03] max-w-4xl"
+        >
+          Calm precision in a{' '}
+          <span className="bg-gradient-to-b from-[#F4F4F5] via-[#F4F4F5] to-[#8A8A93] bg-clip-text text-transparent">
+            hostile
+          </span>{' '}
+          <span className="text-[#FF4D00] drop-shadow-[0_0_28px_rgba(255,77,0,0.28)]">
+            digital
+          </span>{' '}
+          world.
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-3.5 text-[14.5px] sm:text-[15.5px] text-[#8A8A93] max-w-2xl leading-relaxed font-normal"
+        >
+          Inspect threats before you click, harden every credential locally, and reclaim intentional
+          screen habits inside one obsidian command lab.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-5 sm:mt-6 flex items-center justify-center"
+        >
+          <div
+            className="absolute w-[290px] h-[290px] sm:w-[340px] sm:h-[340px] rounded-full pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255,77,0,0.22) 0%, rgba(255,77,0,0.06) 44%, rgba(10,10,11,0) 74%)',
+            }}
+          />
+
+          <div
+            ref={stageRef}
+            onPointerMove={handlePointerMove}
+            onPointerEnter={() => setIsHovered(true)}
+            onPointerLeave={handlePointerLeave}
+            data-cursor="interactive"
+            className="relative w-[272px] h-[272px] sm:w-[310px] sm:h-[310px] xl:w-[328px] xl:h-[328px] flex items-center justify-center select-none"
+            style={{ perspective: 1100 }}
+          >
+            <motion.div
+              style={{
+                rotateX,
+                rotateY,
+                transformStyle: 'preserve-3d',
+              }}
+              className="relative w-full h-full rounded-full flex items-center justify-center"
+            >
+              <div className="absolute inset-4 rounded-full border border-[#232328]/90 bg-[#141416]/55 backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)]" />
+
+              <motion.div
+                className="absolute inset-4 rounded-full pointer-events-none transition-opacity duration-300"
+                style={{
+                  background: radialGlint,
+                  opacity: isHovered ? 1 : 0.45,
+                }}
+              />
+
+              <svg
+                viewBox="0 0 360 360"
+                className="relative w-full h-full z-10 overflow-visible"
+                role="img"
+                aria-label={`Resilience Score ${displayScore} out of 100`}
+              >
+                <defs>
+                  <linearGradient id="hero-ring-grad" x1="0" y1="0" x2="360" y2="360" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FF9159" />
+                    <stop offset="48%" stopColor="#FF4D00" />
+                    <stop offset="100%" stopColor="#B83500" />
+                  </linearGradient>
+                  <linearGradient id="hero-shield-shell" x1="180" y1="88" x2="180" y2="274" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#26262E" />
+                    <stop offset="45%" stopColor="#141416" />
+                    <stop offset="100%" stopColor="#0A0A0B" />
+                  </linearGradient>
+                  <linearGradient id="hero-shield-edge" x1="110" y1="90" x2="250" y2="265" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="rgba(255, 138, 76, 0.85)" />
+                    <stop offset="50%" stopColor="rgba(255, 77, 0, 0.42)" />
+                    <stop offset="100%" stopColor="rgba(255, 255, 255, 0.14)" />
+                  </linearGradient>
+                  <filter id="hero-signal-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                {ticks.map((t) => {
+                  const lit = t.threshold <= displayScore;
+                  return (
+                    <line
+                      key={t.idx}
+                      x1={t.x1}
+                      y1={t.y1}
+                      x2={t.x2}
+                      y2={t.y2}
+                      stroke={lit ? '#FF4D00' : t.isMajor ? '#383842' : '#232328'}
+                      strokeOpacity={lit ? (t.isMajor ? 0.95 : 0.65) : 1}
+                      strokeWidth={t.isMajor ? 2 : 1.15}
+                      strokeLinecap="round"
+                    />
+                  );
+                })}
+
+                <circle
+                  cx="180"
+                  cy="180"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="#232328"
+                  strokeWidth="8"
+                />
+
+                <circle
+                  cx="180"
+                  cy="180"
+                  r="116"
+                  fill="none"
+                  stroke="#232328"
+                  strokeWidth="1"
+                  strokeDasharray="3 7"
+                />
+
+                <motion.circle
+                  cx="180"
+                  cy="180"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="url(#hero-ring-grad)"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  style={{ strokeDashoffset: dashOffset }}
+                  transform="rotate(-90 180 180)"
+                  filter="url(#hero-signal-glow)"
+                />
+
+                <motion.circle
+                  cx={orbX}
+                  cy={orbY}
+                  r="11"
+                  fill="rgba(255, 77, 0, 0.28)"
+                />
+                <motion.circle
+                  cx={orbX}
+                  cy={orbY}
+                  r="4.5"
+                  fill="#FFF2EB"
+                  stroke="#FF4D00"
+                  strokeWidth="2"
+                />
+
+                <motion.g style={{ x: innerX, y: innerY }}>
+                  <path
+                    d="M180 96L240 120V176C240 218.5 214.2 252.8 180 266C145.8 252.8 120 218.5 120 176V120L180 96Z"
+                    fill="url(#hero-shield-shell)"
+                    stroke="url(#hero-shield-edge)"
+                    strokeWidth="1.6"
+                  />
+                  <path
+                    d="M180 107L230 127V175C230 210 209.2 239.2 180 251.5V107Z"
+                    fill="rgba(255, 77, 0, 0.055)"
+                  />
+                  <path
+                    d="M180 107L230 127V175C230 210 209.2 239.2 180 251.5C150.8 239.2 130 210 130 175V127L180 107Z"
+                    fill="none"
+                    stroke="rgba(244, 244, 245, 0.07)"
+                    strokeWidth="1"
+                  />
+                </motion.g>
+              </svg>
+
+              <motion.div
+                style={{
+                  x: innerX,
+                  y: innerY,
+                  transform: 'translateZ(36px)',
+                }}
+                className="pointer-events-none absolute z-20 flex flex-col items-center justify-center"
+              >
+                <span className="font-mono text-[9px] tracking-[0.26em] text-[#8A8A93] uppercase mb-1">
+                  Resilience
+                </span>
+                <div className="flex items-baseline gap-1">
+                  <span className="font-mono font-semibold text-[46px] sm:text-[50px] leading-none tracking-[-0.04em] text-[#F4F4F5] tabular-nums">
+                    {displayScore}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#8A8A93]">/100</span>
+                </div>
+                <span className="mt-2 px-2.5 py-0.5 rounded-full bg-[#FF4D00]/12 border border-[#FF4D00]/35 font-mono text-[9px] tracking-[0.2em] text-[#FF7A3D] uppercase">
+                  {tierLabel}
+                </span>
+              </motion.div>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-5 sm:mt-6 w-full max-w-2xl"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-2 rounded-2xl bg-[#141416]/85 border border-[#232328] backdrop-blur-xl shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+            {quickControls.map((control) => {
+              const Icon = control.icon;
+              return (
+                <button
+                  key={control.id}
+                  type="button"
+                  onClick={() => onJumpToLab(control.id)}
+                  className="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[#232328]/80 bg-[#0A0A0B]/70 hover:bg-[#19191E] hover:border-[#FF4D00]/50 transition-all duration-200 text-left"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border transition-colors duration-200 ${
+                        control.done
+                          ? 'bg-[#FF4D00]/14 border-[#FF4D00]/50 text-[#FF7A3D]'
+                          : 'bg-[#141416] border-[#232328] text-[#F4F4F5] group-hover:border-[#FF4D00]/40 group-hover:text-[#FF4D00]'
+                      }`}
+                    >
+                      {control.done ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : (
+                        <Icon className="w-4 h-4" />
+                      )}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[13.5px] font-medium text-[#F4F4F5] truncate">
+                        {control.label}
+                      </div>
+                      <div
+                        className={`font-mono text-[10px] tracking-[0.14em] uppercase mt-0.5 ${
+                          control.done ? 'text-[#FF7A3D]' : 'text-[#8A8A93]'
+                        }`}
+                      >
+                        {control.meta}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#8A8A93] shrink-0 transition-transform duration-200 group-hover:text-[#FF4D00] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
