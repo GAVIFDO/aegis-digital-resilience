@@ -1,26 +1,10 @@
-import { ArrowUp, Instagram, Mail, MessageCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, Check, Copy, Instagram, Mail, MessageCircle } from 'lucide-react';
 import ShieldMark from './ShieldMark.jsx';
 
-const CONTACT_LINKS = [
-  {
-    label: 'WhatsApp',
-    href: 'https://wa.me/94719537757',
-    icon: MessageCircle,
-    external: true,
-  },
-  {
-    label: 'Email',
-    href: 'mailto:imgavirufdo@gmail.com',
-    icon: Mail,
-    external: false,
-  },
-  {
-    label: 'Instagram',
-    href: 'https://www.instagram.com/gaviya_fdo/',
-    icon: Instagram,
-    external: true,
-  },
-];
+const EMAIL_ADDRESS = 'imgavirufdo@gmail.com';
+const EMAIL_COMPOSE_URL =
+  'https://mail.google.com/mail/?view=cm&fs=1&to=imgavirufdo@gmail.com&su=AEGIS%20Digital%20Resilience';
 
 const QUICK_LINKS = [
   { id: 'overview', label: 'Overview' },
@@ -31,8 +15,33 @@ const QUICK_LINKS = [
 ];
 
 export default function Footer({ onJumpToSection }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL_ADDRESS);
+    } catch {
+      const tmp = document.createElement('textarea');
+      tmp.value = EMAIL_ADDRESS;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+    }
+    setCopied(true);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopied(false), 1800);
   };
 
   return (
@@ -65,22 +74,58 @@ export default function Footer({ onJumpToSection }) {
               Stay sharp. Stay resilient online.
             </p>
 
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              {CONTACT_LINKS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target={item.external ? '_blank' : undefined}
-                    rel={item.external ? 'noopener noreferrer' : undefined}
-                    className="group inline-flex items-center gap-2 px-4 py-2 rounded-full aegis-glass border border-[#232328] hover:border-[#FF4D00]/55 text-[12.5px] font-medium text-[#F4F4F5]/90 hover:text-[#F4F4F5] transition-all duration-200 hover:shadow-[0_0_20px_rgba(255,77,0,0.2)]"
-                  >
-                    <Icon className="w-3.5 h-3.5 text-[#FF4D00] transition-transform duration-200 group-hover:scale-110" />
-                    <span>{item.label}</span>
-                  </a>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href="https://wa.me/94719537757"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2 px-4 py-2 rounded-full aegis-glass border border-[#232328] hover:border-[#FF4D00]/55 text-[12.5px] font-medium text-[#F4F4F5]/90 hover:text-[#F4F4F5] transition-all duration-200 hover:shadow-[0_0_20px_rgba(255,77,0,0.2)]"
+              >
+                <MessageCircle className="w-3.5 h-3.5 text-[#FF4D00] transition-transform duration-200 group-hover:scale-110" />
+                <span>WhatsApp</span>
+              </a>
+
+              <div className="inline-flex items-center gap-1.5">
+                <a
+                  href={EMAIL_COMPOSE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 px-4 py-2 rounded-full aegis-glass border border-[#232328] hover:border-[#FF4D00]/55 text-[12.5px] font-medium text-[#F4F4F5]/90 hover:text-[#F4F4F5] transition-all duration-200 hover:shadow-[0_0_20px_rgba(255,77,0,0.2)]"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#FF4D00] transition-transform duration-200 group-hover:scale-110" />
+                  <span>Email</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label={copied ? 'Email copied' : 'Copy email address'}
+                  title={copied ? 'Copied' : `Copy ${EMAIL_ADDRESS}`}
+                  className={`inline-flex items-center gap-1.5 h-[36px] px-2.5 rounded-full aegis-glass border text-[11px] font-mono transition-all duration-200 ${
+                    copied
+                      ? 'border-[#FF4D00]/65 text-[#FF7A3D] shadow-[0_0_16px_rgba(255,77,0,0.25)]'
+                      : 'border-[#232328] text-[#8A8A93] hover:text-[#F4F4F5] hover:border-[#FF4D00]/55'
+                  }`}
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              </div>
+
+              <a
+                href="https://www.instagram.com/gaviya_fdo/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2 px-4 py-2 rounded-full aegis-glass border border-[#232328] hover:border-[#FF4D00]/55 text-[12.5px] font-medium text-[#F4F4F5]/90 hover:text-[#F4F4F5] transition-all duration-200 hover:shadow-[0_0_20px_rgba(255,77,0,0.2)]"
+              >
+                <Instagram className="w-3.5 h-3.5 text-[#FF4D00] transition-transform duration-200 group-hover:scale-110" />
+                <span>Instagram</span>
+              </a>
             </div>
           </div>
 
