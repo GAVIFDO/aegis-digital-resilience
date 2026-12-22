@@ -120,3 +120,42 @@ input[type="range"].aegis-slider::-moz-range-thumb {
   border: 2px solid #0a0a0b;
   box-shadow: 0 0 12px rgba(255, 77, 0, 0.65);
 }
+
+.print-only-certificate {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0a0a0b !important;
+    min-height: auto !important;
+  }
+
+  body.aegis-cursor-active,
+  body.aegis-cursor-active * {
+    cursor: auto !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-certificate {
+    display: block !important;
+    background: #ffffff !important;
+    color: #0a0a0b !important;
+    border: 2px solid #0a0a0b;
+    padding: 36px 42px;
+    border-radius: 16px;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

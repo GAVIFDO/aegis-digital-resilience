@@ -290,17 +290,18 @@ function StickyDeckCard({ index, total, containerRef, topOffset, children }) {
   );
 }
 
-export default function ThreatLab({ threatScore, onUpdateThreatBreakdown }) {
+export default function ThreatLab({
+  threatScore,
+  sampleAnswers,
+  urlInspected,
+  chosenActionId,
+  onThreatStateChange,
+}) {
   const deckRef = useRef(null);
 
   const [sampleIndex, setSampleIndex] = useState(0);
   const [xrayOn, setXrayOn] = useState(true);
-  const [sampleAnswers, setSampleAnswers] = useState({});
-
   const [urlInput, setUrlInput] = useState(URL_PRESETS[0].url);
-  const [urlInspected, setUrlInspected] = useState(false);
-
-  const [chosenActionId, setChosenActionId] = useState(null);
   const [chosenFollowUpId, setChosenFollowUpId] = useState(null);
 
   const activeSample = PHISHING_SAMPLES[sampleIndex];
@@ -316,14 +317,19 @@ export default function ThreatLab({ threatScore, onUpdateThreatBreakdown }) {
   const activeChatChoice = CHAT_SCENARIO.choices.find((c) => c.id === chosenActionId);
   const activeFollowUp = activeChatChoice?.followUps.find((f) => f.id === chosenFollowUpId);
 
-  const syncScore = (nextAnswers, nextUrlDone, nextKindDone) => {
+  const syncScore = (nextAnswers, nextUrlDone, nextKindId) => {
     const phishPts = PHISHING_SAMPLES.reduce(
       (sum, s) => sum + (nextAnswers[s.id]?.picked ? 3 : 0),
       0
     );
     const urlPts = nextUrlDone ? 3 : 0;
-    const kindPts = nextKindDone ? 3 : 0;
-    onUpdateThreatBreakdown(Math.min(18, phishPts + urlPts + kindPts));
+    const kindPts = nextKindId ? 3 : 0;
+    onThreatStateChange({
+      threatScore: Math.min(18, phishPts + urlPts + kindPts),
+      sampleAnswers: nextAnswers,
+      urlInspected: nextUrlDone,
+      chosenActionId: nextKindId,
+    });
   };
 
   const handleSampleVote = (picked) => {
@@ -332,30 +338,26 @@ export default function ThreatLab({ threatScore, onUpdateThreatBreakdown }) {
       ...sampleAnswers,
       [activeSample.id]: { picked, isCorrect },
     };
-    setSampleAnswers(next);
-    syncScore(next, urlInspected, Boolean(chosenActionId));
+    syncScore(next, urlInspected, chosenActionId);
   };
 
   const handlePresetUrl = (presetUrl) => {
     setUrlInput(presetUrl);
     if (!urlInspected) {
-      setUrlInspected(true);
-      syncScore(sampleAnswers, true, Boolean(chosenActionId));
+      syncScore(sampleAnswers, true, chosenActionId);
     }
   };
 
   const handleUrlChange = (val) => {
     setUrlInput(val);
     if (val.trim().length > 6 && !urlInspected) {
-      setUrlInspected(true);
-      syncScore(sampleAnswers, true, Boolean(chosenActionId));
+      syncScore(sampleAnswers, true, chosenActionId);
     }
   };
 
   const handleSelectChoice = (choiceId) => {
-    setChosenActionId(choiceId);
     setChosenFollowUpId(null);
-    syncScore(sampleAnswers, urlInspected, true);
+    syncScore(sampleAnswers, urlInspected, choiceId);
   };
 
   return (
@@ -759,8 +761,8 @@ export default function ThreatLab({ threatScore, onUpdateThreatBreakdown }) {
                 <button
                   type="button"
                   onClick={() => {
-                    setChosenActionId(null);
                     setChosenFollowUpId(null);
+                    syncScore(sampleAnswers, urlInspected, null);
                   }}
                   className="self-start lg:self-center px-3.5 py-1.5 rounded-full bg-[#0A0A0B] border border-[#232328] text-[12px] text-[#8A8A93] hover:text-[#F4F4F5] inline-flex items-center gap-1.5 transition-colors"
                 >
